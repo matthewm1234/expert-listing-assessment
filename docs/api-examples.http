@@ -1,0 +1,9 @@
+@baseUrl = http://localhost:4000/api
+
+### Liveness
+GET {{baseUrl}}/health/live
+Accept: application/json
+
+### Database readiness
+GET {{baseUrl}}/health/ready
+Accept: application/json

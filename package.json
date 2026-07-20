@@ -1,0 +1,34 @@
+{
+  "name": "expert-listing-assessment",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "mobile",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "scripts": {
+    "dev:mobile": "npm run start -w @expert-listing/mobile",
+    "dev:server": "npm run dev -w @expert-listing/server",
+    "build": "npm run build -w @expert-listing/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:reset:local": "docker compose down -v",
+    "db:generate": "npm run db:generate -w @expert-listing/server",
+    "db:migrate": "npm run db:migrate -w @expert-listing/server",
+    "db:deploy": "npm run db:deploy -w @expert-listing/server",
+    "db:seed": "npm run db:seed -w @expert-listing/server",
+    "db:studio": "npm run db:studio -w @expert-listing/server"
+  },
+  "overrides": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-test-renderer": "19.1.0"
+  }
+}

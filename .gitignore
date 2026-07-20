@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.expo/
+dist/
+coverage/
+*.log
+.DS_Store
+server/prisma/*.db
+server/prisma/*.db-journal
+mobile/.expo/
+mobile/web-build/
+mobile/.eas/

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    runtime: node
+    name: expert-listing-api
+    plan: free
+    buildCommand: npm ci && npm run build -w @expert-listing/server
+    startCommand: npm run start -w @expert-listing/server
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"

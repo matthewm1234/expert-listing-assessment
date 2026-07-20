@@ -1,0 +1,19 @@
+export const colors = {
+  background: '#0F1113',
+  surface: '#171A1D',
+  border: '#292D31',
+  primary: '#2F9B6D',
+  primaryMuted: '#174A38',
+  text: '#F4F5F6',
+  textMuted: '#A4A9AE',
+  danger: '#F87171',
+  warning: '#FBBF24',
+} as const;
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+} as const;
