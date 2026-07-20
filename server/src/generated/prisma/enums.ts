@@ -9,7 +9,19 @@
 * 🟢 You can import this file directly.
 */
 
+export const PostType = {
+  PROPERTY: 'PROPERTY',
+  GENERAL: 'GENERAL',
+  REQUEST: 'REQUEST'
+} as const
+
+export type PostType = (typeof PostType)[keyof typeof PostType]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const ListingStatus = {
+  FOR_RENT: 'FOR_RENT',
+  FOR_SALE: 'FOR_SALE',
+  REQUESTED: 'REQUESTED'
+} as const
+
+export type ListingStatus = (typeof ListingStatus)[keyof typeof ListingStatus]

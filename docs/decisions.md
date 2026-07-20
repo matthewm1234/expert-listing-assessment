@@ -14,3 +14,13 @@ This file records the main bootstrap choices that affect local development and l
 - Keep liveness separate from database readiness.
 - Apply migrations before deployment rather than during every application build.
 - Add feed functionality in small, independently tested increments.
+
+## Feed-data foundation
+
+- Keep the first post-bootstrap increment data-only; `GET /posts` remains independently testable.
+- Restrict post types to `PROPERTY`, `GENERAL`, and `REQUEST`.
+- Use `(postId, userId)` as the `Like` primary key so duplicate likes are impossible at the database layer.
+- Add cursor-supporting indexes beginning with post type, creation time, and ID.
+- Use stable UUIDs and a persisted seed-time anchor so repeated seeds preserve ordering and relative timestamps.
+- Update only deterministic seed records; do not delete unrelated developer-created rows during a normal seed run.
+- Store property media metadata now and add static media delivery in a later increment.

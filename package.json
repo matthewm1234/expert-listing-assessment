@@ -24,6 +24,7 @@
     "db:migrate": "npm run db:migrate -w @expert-listing/server",
     "db:deploy": "npm run db:deploy -w @expert-listing/server",
     "db:seed": "npm run db:seed -w @expert-listing/server",
+    "db:verify-seed": "npm run db:verify-seed -w @expert-listing/server",
     "db:studio": "npm run db:studio -w @expert-listing/server"
   },
   "overrides": {

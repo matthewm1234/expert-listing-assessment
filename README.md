@@ -4,15 +4,17 @@ A full-stack mobile assessment built with Expo, React Native, Express, Prisma, a
 
 ## Current status
 
-The project foundation is complete and verified locally:
+The project foundation is complete and verified locally. The first backend feature increment now adds the relational feed-data foundation:
 
 - Expo mobile app and Express API run from one npm workspace
 - PostgreSQL runs through Docker Compose
 - Prisma migration and deterministic seed complete successfully
+- Users, Posts, Comments, and Likes are modelled in PostgreSQL
+- deterministic feed records support later pagination and filter work
 - mobile readiness screen connects to the API and database
 - TypeScript, lint, and test checks pass
 
-Feed features are being added incrementally after this bootstrap baseline.
+The cursor-paginated posts API and mobile feed UI remain separate increments.
 
 ## Stack
 
@@ -73,7 +75,11 @@ npm run db:up
 npm run db:generate
 npm run db:deploy
 npm run db:seed
+npm run db:seed
+npm run db:verify-seed
 ```
+
+The second seed run confirms that the deterministic upserts are idempotent. The verification command checks the expected users, posts, comments, likes, and post-type distribution.
 
 Run the project checks:
 
@@ -111,6 +117,20 @@ Checks the API and performs a lightweight database query. It returns `503` with 
 
 Example requests are available in [`docs/api-examples.http`](./docs/api-examples.http).
 
+
+## Feed data foundation
+
+This increment establishes the PostgreSQL source of truth before exposing feed endpoints.
+
+- `User` stores profile and author data.
+- `Post` supports `PROPERTY`, `GENERAL`, and `REQUEST` records.
+- `Comment` links user-authored comments to posts.
+- `Like` uses a composite user/post key so duplicate likes are rejected by the database.
+
+The deterministic seed contains 8 users, 36 posts, 48 comments, and 126 unique likes. The posts are evenly split across the three post types and include varied locations, communities, property types, and listing states for later API filtering tests.
+
+Media metadata is stored with property posts, while optimized static assets and media serving remain a later increment.
+
 ## Useful commands
 
 | Command | Purpose |
@@ -123,7 +143,8 @@ Example requests are available in [`docs/api-examples.http`](./docs/api-examples
 | `npm run db:down` | Stop PostgreSQL |
 | `npm run db:generate` | Generate Prisma Client |
 | `npm run db:deploy` | Apply checked-in migrations |
-| `npm run db:seed` | Run deterministic seed data |
+| `npm run db:seed` | Apply deterministic feed seed data |
+| `npm run db:verify-seed` | Verify seeded feed records and distributions |
 | `npm run db:studio` | Open Prisma Studio |
 | `npm run db:reset:local` | Delete the local database volume |
 
@@ -145,3 +166,16 @@ The following were verified on macOS with an Android emulator:
 - Development and test databases are separate.
 - Local secrets remain in untracked `.env` files.
 - The current user is deterministic and hardcoded for the assessment; authentication is outside the current scope.
+
+## Verify this increment
+
+After applying the feed-data foundation, run:
+
+```bash
+npm run db:generate
+npm run db:deploy
+npm run db:seed
+npm run db:seed
+npm run db:verify-seed
+npm run check
+```
