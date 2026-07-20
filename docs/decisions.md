@@ -24,3 +24,12 @@ This file records the main bootstrap choices that affect local development and l
 - Use stable UUIDs and a persisted seed-time anchor so repeated seeds preserve ordering and relative timestamps.
 - Update only deterministic seed records; do not delete unrelated developer-created rows during a normal seed run.
 - Store property media metadata now and add static media delivery in a later increment.
+
+## Posts API
+
+- Use opaque keyset pagination based on `createdAt DESC, id DESC`; offset pagination is intentionally avoided.
+- Fetch `limit + 1` rows to determine `hasNextPage` without a separate count query.
+- Apply all feed filters in PostgreSQL; free-text filter values use exact, case-insensitive matching.
+- Treat `x-user-id` as optional for the demo and fall back to the configured demo user.
+- Select viewer like state with the feed query while using `_count` for authoritative like and comment totals.
+- Convert stored image paths into absolute API URLs in the response mapper; static media delivery remains a later increment.

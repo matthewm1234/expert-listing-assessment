@@ -2,10 +2,8 @@ import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
 import type { AppEnv } from '../src/config/env';
-
-type TestDatabase = {
-  $queryRawUnsafe<T = unknown>(query: string): Promise<T>;
-};
+import type { ReadinessDatabase } from '../src/modules/health/health.types';
+import type { PostsRepository } from '../src/modules/posts/posts.types';
 
 const env: AppEnv = {
   NODE_ENV: 'test',
@@ -19,16 +17,20 @@ const env: AppEnv = {
   LOG_LEVEL: 'error',
 };
 
-function createDatabaseMock(implementation?: () => Promise<unknown>): TestDatabase {
+function createDatabaseMock(implementation?: () => Promise<unknown>): ReadinessDatabase {
   return {
-    $queryRawUnsafe: vi.fn(implementation ?? (() => Promise.resolve([{ result: 1 }])) ),
-  } as unknown as TestDatabase;
+    $queryRawUnsafe: vi.fn(implementation ?? (() => Promise.resolve([{ result: 1 }]))),
+  } as unknown as ReadinessDatabase;
+}
+
+function createPostsRepositoryMock(): PostsRepository {
+  return { findPage: vi.fn(() => Promise.resolve([])) };
 }
 
 describe('API bootstrap', () => {
   it('returns liveness without querying the database', async () => {
     const database = createDatabaseMock();
-    const app = createApp({ env, database });
+    const app = createApp({ env, database, postsRepository: createPostsRepositoryMock() });
 
     const response = await request(app).get('/api/health/live');
 
@@ -40,7 +42,7 @@ describe('API bootstrap', () => {
 
   it('returns readiness when the database responds', async () => {
     const database = createDatabaseMock();
-    const app = createApp({ env, database });
+    const app = createApp({ env, database, postsRepository: createPostsRepositoryMock() });
 
     const response = await request(app).get('/api/health/ready');
 
@@ -51,7 +53,7 @@ describe('API bootstrap', () => {
 
   it('returns a recoverable readiness error when the database is unavailable', async () => {
     const database = createDatabaseMock(() => Promise.reject(new Error('connection refused')));
-    const app = createApp({ env, database });
+    const app = createApp({ env, database, postsRepository: createPostsRepositoryMock() });
 
     const response = await request(app).get('/api/health/ready');
 
@@ -63,7 +65,11 @@ describe('API bootstrap', () => {
   });
 
   it('returns the standard envelope for an unknown route', async () => {
-    const app = createApp({ env, database: createDatabaseMock() });
+    const app = createApp({
+      env,
+      database: createDatabaseMock(),
+      postsRepository: createPostsRepositoryMock(),
+    });
 
     const response = await request(app).get('/api/unknown');
 
@@ -73,7 +79,11 @@ describe('API bootstrap', () => {
   });
 
   it('returns the standard envelope for invalid JSON', async () => {
-    const app = createApp({ env, database: createDatabaseMock() });
+    const app = createApp({
+      env,
+      database: createDatabaseMock(),
+      postsRepository: createPostsRepositoryMock(),
+    });
 
     const response = await request(app)
       .post('/api/health/live')

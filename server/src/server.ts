@@ -1,10 +1,13 @@
 import { createApp } from './app';
+import { createPrismaPostsRepository } from './modules/posts/posts.repository';
+import type { PrismaPostsClient } from './modules/posts/posts.types';
 import { parseEnv } from './config/env';
 import { prisma } from './lib/prisma';
 
 function start(): void {
   const env = parseEnv();
-  const app = createApp({ env, database: prisma });
+  const postsRepository = createPrismaPostsRepository(prisma as unknown as PrismaPostsClient);
+  const app = createApp({ env, database: prisma, postsRepository });
 
   const server = app.listen(env.PORT, '0.0.0.0', () => {
     console.log(

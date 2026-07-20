@@ -7,3 +7,19 @@ Accept: application/json
 ### Database readiness
 GET {{baseUrl}}/health/ready
 Accept: application/json
+
+### First property page
+GET {{baseUrl}}/posts?type=PROPERTY&limit=5
+Accept: application/json
+x-user-id: 00000000-0000-4000-8000-000000000001
+
+### Filtered property page
+GET {{baseUrl}}/posts?type=PROPERTY&location=Lekki%20Phase%201%2C%20Lagos&listingStatus=FOR_RENT&propertyType=Apartment&limit=5
+Accept: application/json
+x-user-id: 00000000-0000-4000-8000-000000000001
+
+### Next page
+# Replace <cursor> with data.pageInfo.nextCursor from the previous response.
+GET {{baseUrl}}/posts?type=PROPERTY&limit=5&cursor=<cursor>
+Accept: application/json
+x-user-id: 00000000-0000-4000-8000-000000000001

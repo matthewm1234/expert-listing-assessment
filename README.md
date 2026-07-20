@@ -4,17 +4,17 @@ A full-stack mobile assessment built with Expo, React Native, Express, Prisma, a
 
 ## Current status
 
-The project foundation is complete and verified locally. The first backend feature increment now adds the relational feed-data foundation:
+The project foundation and relational feed-data layer are complete and verified locally. The API now exposes a validated, cursor-paginated posts endpoint:
 
 - Expo mobile app and Express API run from one npm workspace
 - PostgreSQL runs through Docker Compose
 - Prisma migration and deterministic seed complete successfully
 - Users, Posts, Comments, and Likes are modelled in PostgreSQL
-- deterministic feed records support later pagination and filter work
+- deterministic feed records support cursor pagination and server-side filtering
 - mobile readiness screen connects to the API and database
 - TypeScript, lint, and test checks pass
 
-The cursor-paginated posts API and mobile feed UI remain separate increments.
+The posts API increment is complete. The mobile feed UI remains a later increment.
 
 ## Stack
 
@@ -115,12 +115,35 @@ Confirms that the Express process is running. It does not query PostgreSQL.
 
 Checks the API and performs a lightweight database query. It returns `503` with `DATABASE_UNAVAILABLE` when PostgreSQL cannot be reached.
 
-Example requests are available in [`docs/api-examples.http`](./docs/api-examples.http).
+## Posts API
 
+### `GET /api/posts`
+
+Returns posts ordered by `createdAt DESC, id DESC` using an opaque keyset cursor.
+
+Supported query parameters:
+
+- `type`: `PROPERTY`, `GENERAL`, or `REQUEST`
+- `cursor`: opaque cursor returned by the previous page
+- `limit`: 1–20; defaults to 10
+- `location`
+- `community`
+- `listingStatus`: `FOR_RENT`, `FOR_SALE`, or `REQUESTED`
+- `propertyType`
+
+The optional `x-user-id` header controls `viewerHasLiked`. When omitted, the configured demo user is used. Each response includes author data, listing metadata, engagement counts, viewer like state, and `pageInfo`.
+
+```bash
+curl -sS \
+  -H 'x-user-id: 00000000-0000-4000-8000-000000000001' \
+  'http://localhost:4000/api/posts?type=PROPERTY&limit=5'
+```
+
+Example requests, including filtered and next-page calls, are available in [`docs/api-examples.http`](./docs/api-examples.http).
 
 ## Feed data foundation
 
-This increment establishes the PostgreSQL source of truth before exposing feed endpoints.
+PostgreSQL is the feed source of truth, and `GET /api/posts` exposes it through a purpose-built response.
 
 - `User` stores profile and author data.
 - `Post` supports `PROPERTY`, `GENERAL`, and `REQUEST` records.
@@ -167,9 +190,9 @@ The following were verified on macOS with an Android emulator:
 - Local secrets remain in untracked `.env` files.
 - The current user is deterministic and hardcoded for the assessment; authentication is outside the current scope.
 
-## Verify this increment
+## Verify the posts API increment
 
-After applying the feed-data foundation, run:
+Run the complete automated gate:
 
 ```bash
 npm run db:generate
@@ -179,3 +202,5 @@ npm run db:seed
 npm run db:verify-seed
 npm run check
 ```
+
+Then start the API and fetch two cursor-linked pages from the real database. Confirm that the second page contains no duplicate post IDs.
