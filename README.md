@@ -4,17 +4,17 @@ A full-stack mobile assessment built with Expo, React Native, Express, Prisma, a
 
 ## Current status
 
-The project foundation and relational feed-data layer are complete and verified locally. The API now exposes a validated, cursor-paginated posts endpoint:
+The project foundation and backend feed path are verified locally. This increment adds the first API-backed mobile feed vertical slice:
 
 - Expo mobile app and Express API run from one npm workspace
 - PostgreSQL runs through Docker Compose
 - Prisma migration and deterministic seed complete successfully
 - Users, Posts, Comments, and Likes are modelled in PostgreSQL
-- deterministic feed records support cursor pagination and server-side filtering
-- mobile readiness screen connects to the API and database
+- `GET /api/posts` provides cursor pagination and server-side filtering
+- the default mobile route renders a paginated Property feed
 - TypeScript, lint, and test checks pass
 
-The posts API increment is complete. The mobile feed UI remains a later increment.
+The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, and interactions remain later increments.
 
 ## Stack
 
@@ -141,6 +141,16 @@ curl -sS \
 
 Example requests, including filtered and next-page calls, are available in [`docs/api-examples.http`](./docs/api-examples.http).
 
+## Mobile feed vertical slice
+
+The default mobile route displays `PROPERTY` posts from the API in five-item pages.
+
+- TanStack Query `useInfiniteQuery` follows the opaque cursor returned by the server.
+- API responses are validated with Zod before entering the query cache.
+- `FlatList` supports initial loading, retry, pull-to-refresh, empty, next-page loading, and next-page retry states.
+- Cards expose the seeded author, listing, price, location, and engagement data while real media rendering remains a later increment.
+- The bootstrap health screen remains available at `/diagnostic`.
+
 ## Feed data foundation
 
 PostgreSQL is the feed source of truth, and `GET /api/posts` exposes it through a purpose-built response.
@@ -190,7 +200,7 @@ The following were verified on macOS with an Android emulator:
 - Local secrets remain in untracked `.env` files.
 - The current user is deterministic and hardcoded for the assessment; authentication is outside the current scope.
 
-## Verify the posts API increment
+## Verify the mobile feed vertical slice
 
 Run the complete automated gate:
 
@@ -198,9 +208,8 @@ Run the complete automated gate:
 npm run db:generate
 npm run db:deploy
 npm run db:seed
-npm run db:seed
 npm run db:verify-seed
 npm run check
 ```
 
-Then start the API and fetch two cursor-linked pages from the real database. Confirm that the second page contains no duplicate post IDs.
+Start the API and mobile app, confirm that the first Property page renders, then scroll to load the next cursor-linked page. Pull to refresh and confirm that the feed remains usable.

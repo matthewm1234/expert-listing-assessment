@@ -1,5 +1,5 @@
-import { HealthDiagnosticScreen } from '@/features/diagnostic/health-diagnostic-screen';
+import { FeedScreen } from '@/features/feed/feed-screen';
 
 export default function IndexRoute() {
-  return <HealthDiagnosticScreen />;
+  return <FeedScreen />;
 }

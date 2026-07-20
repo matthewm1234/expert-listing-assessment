@@ -33,3 +33,11 @@ This file records the main bootstrap choices that affect local development and l
 - Treat `x-user-id` as optional for the demo and fall back to the configured demo user.
 - Select viewer like state with the feed query while using `_count` for authoritative like and comment totals.
 - Convert stored image paths into absolute API URLs in the response mapper; static media delivery remains a later increment.
+
+## Mobile feed vertical slice
+
+- Request only `PROPERTY` posts in the first mobile slice and use a five-item page size.
+- Use TanStack Query `useInfiniteQuery` with the opaque cursor returned by the API.
+- Validate runtime API responses with Zod before storing them in the query cache.
+- Keep the first feed presentation intentionally basic; final Figma styling, tabs, real media, likes, comments, and sidebar filters remain separate increments.
+- Keep the bootstrap diagnostic available at `/diagnostic` during development.
