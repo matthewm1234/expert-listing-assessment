@@ -21,6 +21,7 @@ The project foundation, backend feed path, and mobile vertical slice are verifie
 - `POST /api/posts/:id/comments` creates validated comments with an authoritative count
 - the mobile feed opens a keyboard-safe comments modal for viewing and adding comments
 - successful comment creation updates cached comments and the authoritative feed count
+- the mobile feed now includes the supplied brand header, people row, fixed bottom navigation, and floating create action
 - TypeScript, lint, and test checks pass
 
 The feed deliberately uses basic cards and media placeholders. Final Figma styling, real media rendering, unlike behaviour, bottom navigation, and the profile/story row remain later increments.

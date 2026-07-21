@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { FeedFilters, FeedPost, PostType } from '@/api/posts';
 import type { SidebarHotRequest } from '@/api/sidebar';
 import { useLikePostMutation } from '@/features/likes/like-mutation';
+import { BottomNavigation } from '@/features/navigation/bottom-navigation';
 import {
   activeFeedFilterCount,
   adaptFeedFiltersToPostType,
@@ -23,6 +24,7 @@ import {
 } from '@/features/sidebar/feed-filters';
 import { SidebarDrawer } from '@/features/sidebar/sidebar-drawer';
 import { colors, spacing } from '@/theme/tokens';
+import { FeedHeader } from './feed-header';
 import { usePostsFeed } from './feed-query';
 import { FeedTypeTabs, feedTypeLabel } from './feed-type-tabs';
 
@@ -367,33 +369,15 @@ export function FeedScreen() {
   }, [resetLike]);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <StatusBar style="light" />
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.brand}>Expert Listing</Text>
-          <Text style={styles.headerSubtitle}>API-backed mobile feed</Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            activeFilterCount > 0
-              ? `Open sidebar, ${activeFilterCount} active filters`
-              : 'Open sidebar'
-          }
-          onPress={() => setIsSidebarOpen(true)}
-          style={({ pressed }) => [styles.menuButton, pressed && styles.buttonPressed]}
-        >
-          <Text style={styles.menuIcon}>☰</Text>
-          {activeFilterCount > 0 ? (
-            <View style={styles.filterCountBadge}>
-              <Text style={styles.filterCountText}>{activeFilterCount}</Text>
-            </View>
-          ) : null}
-        </Pressable>
-      </View>
+    <View style={styles.screen}>
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <StatusBar style="light" />
+        <FeedHeader
+          activeFilterCount={activeFilterCount}
+          onOpenSidebar={() => setIsSidebarOpen(true)}
+        />
 
-      <FeedTypeTabs activeType={activeType} onSelectType={selectFeedType} />
+        <FeedTypeTabs activeType={activeType} onSelectType={selectFeedType} />
 
       {activeFilterCount > 0 ? (
         <View style={styles.appliedFiltersBar}>
@@ -446,72 +430,29 @@ export function FeedScreen() {
         onClearFilters={clearFilters}
       />
 
-      <SidebarDrawer
-        visible={isSidebarOpen}
-        activeType={activeType}
-        appliedFilters={appliedFilters}
-        onClose={() => setIsSidebarOpen(false)}
-        onApply={applyFilters}
-        onClear={clearFilters}
-        onSelectHotRequest={selectHotRequest}
-      />
-    </SafeAreaView>
+        <SidebarDrawer
+          visible={isSidebarOpen}
+          activeType={activeType}
+          appliedFilters={appliedFilters}
+          onClose={() => setIsSidebarOpen(false)}
+          onApply={applyFilters}
+          onClear={clearFilters}
+          onSelectHotRequest={selectHotRequest}
+        />
+      </SafeAreaView>
+      <BottomNavigation />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  brand: {
-    color: colors.primary,
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  headerSubtitle: {
-    marginTop: spacing.xs,
-    color: colors.textMuted,
-    fontSize: 12,
-  },
-  menuButton: {
-    minWidth: 48,
-    minHeight: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  menuIcon: {
-    color: colors.text,
-    fontSize: 23,
-    lineHeight: 25,
-  },
-  filterCountBadge: {
-    position: 'absolute',
-    top: 1,
-    right: 0,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-  },
-  filterCountText: {
-    color: colors.text,
-    fontSize: 10,
-    fontWeight: '700',
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
   },
   appliedFiltersBar: {
     minHeight: 42,

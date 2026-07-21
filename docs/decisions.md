@@ -96,3 +96,13 @@ This file records the main bootstrap choices that affect local development and l
 - Reset the visible list position when filters change while preserving previously fetched query caches for fast return.
 - Treat Hot Requests as navigation shortcuts: switch to the Request feed and apply the request's location/community context.
 - Make Clear remove all applied filters, close the drawer, and return the active feed to its unfiltered first page.
+
+
+## Figma mobile application shell
+
+- Extend the single supplied Figma feed frame with a dedicated header component, horizontal people row, fixed bottom navigation, and floating create action.
+- Keep Property, General, and Request as feed-content selectors above the posts; the Figma bottom navigation remains the application-level Feed, Search, List, Notification, and Profile navigation.
+- Mark only Feed as active and expose the other destinations as intentionally unavailable assessment placeholders rather than building unrequested screens.
+- Keep the floating create action visual because listing creation is explicitly outside the assessment scope.
+- Use lightweight text-based symbols instead of adding another native or font dependency; detailed icon matching can be revisited only if final visual review proves it necessary.
+- Retain initial-based story avatars for this increment so application chrome can be verified independently from the real media and avatar asset increment.
