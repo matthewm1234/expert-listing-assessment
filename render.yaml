@@ -3,7 +3,7 @@ services:
     runtime: node
     name: expert-listing-api
     plan: free
-    buildCommand: npm ci && npm run build -w @expert-listing/server
+    buildCommand: npm ci --include=dev && npm run build -w @expert-listing/server
     startCommand: npm run start -w @expert-listing/server
     healthCheckPath: /api/health/ready
     autoDeployTrigger: checksPass
