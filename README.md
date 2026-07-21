@@ -4,17 +4,26 @@ A full-stack real-estate social feed built with Expo, React Native, Express, Pri
 
 ## Review links
 
-Update this table after deployment and before sending the assessment.
-
 | Deliverable | Link |
 |---|---|
-| GitHub repository | Current repository URL |
-| Android review APK | Add the EAS internal-distribution URL |
-| Hosted API health | Add `https://<render-service>.onrender.com/api/health/ready` |
-| Screen recording | Add the recording URL or repository path |
-| Screenshots | [`docs/screenshots`](./docs/screenshots) |
+| Source code | [GitHub repository](https://github.com/matthewm1234/expert-listing-assessment) |
+| Android review build | [EAS build page](https://expo.dev/accounts/msquare123/projects/expert-listing-assessment/builds/2903dfab-ea34-4b39-a81d-f4248e86eadb) |
+| Direct Android APK | [Download the final APK](https://expo.dev/artifacts/eas/jr2ekvSvmoXQtg6PHiGPgCcCRdxlk3NPWZAVLMentJc.apk) |
+| Hosted API readiness | [Render health endpoint](https://expert-listing-api.onrender.com/api/health/ready) |
+| Screen recording | [Google Drive walkthrough](https://drive.google.com/file/d/1OlCM9mnZks0BIyo8EIdQ3fVa2wErLia2/view?usp=sharing) |
+| Screenshots | [Screenshot gallery](./docs/screenshots/README.md) |
 
-For the deployment sequence, see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md). A concise reviewer walkthrough is available in [`docs/REVIEWER_GUIDE.md`](./docs/REVIEWER_GUIDE.md).
+The Android build was tested with Metro, the local API, and local PostgreSQL stopped. It communicates with the hosted Render API and Supabase PostgreSQL database. The first API request can take a short time after the free Render service has been idle; the app provides a Retry state.
+
+Deployment steps are documented in [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md), and [`docs/REVIEWER_GUIDE.md`](./docs/REVIEWER_GUIDE.md) provides a quick review path.
+
+### Preview
+
+<p align="center">
+  <img src="./docs/screenshots/01-property-feed.jpg" width="220" alt="Property feed" />
+  <img src="./docs/screenshots/04-sidebar-filters.jpg" width="220" alt="Sidebar discovery and filters" />
+  <img src="./docs/screenshots/05-comments.jpg" width="220" alt="Comments flow" />
+</p>
 
 ## What was implemented
 
@@ -85,7 +94,7 @@ Supabase PostgreSQL
 
 The mobile app never connects directly to PostgreSQL. All feed data, likes, comments, sidebar discovery, and filters pass through purpose-built Express routes.
 
-The implementation remains a modular monolith. Redis, queues, microservices, precomputed feeds, and persistent real-time event replay were intentionally not introduced for assessment-scale traffic.
+The application is a modular monolith. Redis, queues, microservices, precomputed feeds, and persistent event replay were not needed for the requested scope.
 
 ## Repository structure
 
@@ -263,13 +272,13 @@ npm run smoke:api
 For a hosted API:
 
 ```bash
-API_BASE_URL='https://<render-service>.onrender.com/api' npm run smoke:api
+API_BASE_URL='https://expert-listing-api.onrender.com/api' npm run smoke:api
 ```
 
 Run hosted like/comment mutations once:
 
 ```bash
-API_BASE_URL='https://<render-service>.onrender.com/api' \
+API_BASE_URL='https://expert-listing-api.onrender.com/api' \
 npm run smoke:api -- --mutations
 ```
 
@@ -277,9 +286,7 @@ Mutation mode adds one smoke-test comment to the selected post.
 
 ## Figma assumptions
 
-The supplied Figma contained one long feed frame rather than separate designs for all required behaviors.
-
-The assessment brief was treated as the behavioral source of truth, while the Figma supplied the visual language. The following missing states were designed as coherent extensions of that frame:
+The supplied Figma focused on the main feed rather than showing every required state. I used it for the visual direction and extended the same design language to:
 
 - Property, General, and Request tabs
 - open right-side sidebar
@@ -317,11 +324,11 @@ Property cards retain the Figma layout while also displaying structured listing 
 - Redis, queues, microservices, and precomputed feeds
 - Socket.IO event replay and reconnect synchronization
 
-These items were either explicitly outside scope or would reduce delivery quality within the assessment's three-day limit.
+These items were outside the requested scope or were not needed to demonstrate the required feed experience.
 
-## Production evolution
+## Possible next steps
 
-For a larger production feed, the next architectural steps would be evidence-driven:
+If the product grew beyond the assessment scope, the next steps would include:
 
 - object storage and CDN-generated image variants
 - persistent real-time events and reconnect replay
@@ -331,10 +338,21 @@ For a larger production feed, the next architectural steps would be evidence-dri
 - metrics for feed latency, image load time, and dropped frames
 - Redis, queues, or precomputed feeds only when measured traffic justifies them
 
+## Release verification
+
+The final release was verified on Android against the hosted environment:
+
+- EAS preview build completed successfully and was installed from the final build artifact
+- the app worked with Metro, the local API, Docker, and local PostgreSQL stopped
+- Property, General, and Request feeds loaded from Render/Supabase
+- cursor pagination, sidebar filters, comments, optimistic like, and optimistic unlike were manually verified
+- the hosted read-only and mutation smoke tests passed
+- `npm run release:check` passed with 57 mobile tests and 43 server tests
+
 ## Documentation
 
 - [Technical decisions](./docs/decisions.md)
 - [API examples](./docs/api-examples.http)
 - [Deployment guide](./docs/DEPLOYMENT.md)
 - [Reviewer guide](./docs/REVIEWER_GUIDE.md)
-- [Submission checklist](./docs/SUBMISSION_CHECKLIST.md)
+- [Screen recording](./docs/recording/README.md)

@@ -8,6 +8,17 @@ This guide deploys the assessment using:
 
 The mobile app communicates only with the Express API. It does not expose database credentials or use Supabase-generated CRUD endpoints.
 
+## Deployed review environment
+
+| Resource | URL |
+|---|---|
+| Hosted API | https://expert-listing-api.onrender.com/api |
+| API readiness | https://expert-listing-api.onrender.com/api/health/ready |
+| EAS Android build | https://expo.dev/accounts/msquare123/projects/expert-listing-assessment/builds/2903dfab-ea34-4b39-a81d-f4248e86eadb |
+| Direct APK | https://expo.dev/artifacts/eas/jr2ekvSvmoXQtg6PHiGPgCcCRdxlk3NPWZAVLMentJc.apk |
+
+The final APK was tested with Metro, the local API, Docker, and local PostgreSQL stopped.
+
 ## 1. Preflight
 
 From the repository root:
@@ -104,13 +115,13 @@ Run the read-only hosted smoke test:
 API_BASE_URL="$API_BASE_URL" npm run smoke:api
 ```
 
-Run the mutation smoke test once when the hosted database is ready for reviewer data:
+Run the mutation smoke test once after the hosted environment is ready:
 
 ```bash
 API_BASE_URL="$API_BASE_URL" npm run smoke:api -- --mutations
 ```
 
-The mutation mode creates one demo comment and verifies idempotent like and unlike operations while restoring the viewer’s original like state.
+Mutation mode creates one demo comment and verifies idempotent like and unlike operations while restoring the viewer’s original like state. Remove the test comment afterward if you want the hosted database to match the original seed exactly.
 
 ## 4. Configure EAS Build
 
@@ -170,7 +181,7 @@ Test the installed APK on a clean device/network:
 8. Confirm images load from the Render origin.
 9. Confirm the app remains usable after the Render service has been idle and needs to wake.
 
-## 6. Capture backup evidence
+## 6. Capture review evidence
 
 Add final assets to:
 

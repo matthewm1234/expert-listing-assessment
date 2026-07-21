@@ -1,5 +1,7 @@
 # Screen recording
 
-Place the final short assessment recording here when repository size permits, or record its shareable link in the root README.
+The final hosted Android walkthrough is available on Google Drive:
 
-Recommended length: 60–120 seconds.
+[Open the screen recording on Google Drive](https://drive.google.com/file/d/1OlCM9mnZks0BIyo8EIdQ3fVa2wErLia2/view?usp=sharing)
+
+The recording demonstrates feed scrolling and tab switching, sidebar discovery and filters, optimistic like/unlike, and the comments flow.

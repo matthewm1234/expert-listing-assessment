@@ -1,26 +1,46 @@
 # Reviewer guide
 
+## Review links
+
+- **Source code:** [GitHub repository](https://github.com/matthewm1234/expert-listing-assessment)
+- **Android review build:** [EAS build page](https://expo.dev/accounts/msquare123/projects/expert-listing-assessment/builds/2903dfab-ea34-4b39-a81d-f4248e86eadb)
+- **Direct APK:** [Download APK](https://expo.dev/artifacts/eas/jr2ekvSvmoXQtg6PHiGPgCcCRdxlk3NPWZAVLMentJc.apk)
+- **Hosted API readiness:** [Render health endpoint](https://expert-listing-api.onrender.com/api/health/ready)
+- **Screen recording:** [Google Drive walkthrough](https://drive.google.com/file/d/1OlCM9mnZks0BIyo8EIdQ3fVa2wErLia2/view?usp=sharing)
+- **Screenshots:** [`docs/screenshots`](./screenshots/README.md)
+
 ## Fastest review path
 
-The final submission should provide these links at the top of `README.md`:
+1. Open the EAS build page and install the Android APK.
+2. Launch the app directly from the Android launcher; Metro and local services are not required.
+3. Allow a short time for the first feed request if the free Render service is waking after inactivity, then use **Retry** if needed.
+4. Follow the walkthrough below.
 
-- Android internal-distribution APK
-- hosted API health endpoint
-- short screen recording
-- GitHub repository
+## Quick walkthrough
 
-The hosted API can take longer on its first request after an idle period. The mobile app exposes retry states rather than hiding failures.
-
-## Suggested two-minute walkthrough
-
-1. Open the app on the Property feed.
-2. Scroll to confirm cursor pagination.
-3. Tap an unliked heart and observe the immediate optimistic update.
+1. Open the Property feed and scroll to confirm cursor pagination.
+2. Tap an unliked heart and observe the immediate optimistic update.
+3. Tap the green heart again to unlike the post and confirm the count returns correctly.
 4. Open comments and add a short comment.
 5. Switch to General and Request.
 6. Open the menu and inspect Trending Locations, Hot Requests, Top Communities, and filters.
-7. Apply a location filter and confirm the feed changes.
+7. Apply a location filter and confirm the API-backed feed changes.
 8. Clear the filters.
+
+## Hosted API check
+
+The public readiness endpoint should return `status: ok` and `database: connected`:
+
+```text
+https://expert-listing-api.onrender.com/api/health/ready
+```
+
+The repository also contains read-only and mutation smoke tests:
+
+```bash
+API_BASE_URL='https://expert-listing-api.onrender.com/api' npm run smoke:api
+API_BASE_URL='https://expert-listing-api.onrender.com/api' npm run smoke:api -- --mutations
+```
 
 ## Local review
 
