@@ -1,4 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import type { FeedPost } from '@/api/posts';
 import { FeedPostCard, formatRelativePostTime } from '../feed-post-card';
 
@@ -48,11 +49,33 @@ describe('FeedPostCard', () => {
     expect(view.getByText('Developer')).toBeTruthy();
     expect(view.getByText('Property', { exact: false })).toBeTruthy();
     expect(view.getByText('Lekki Phase 1, Lagos')).toBeTruthy();
+    expect(view.getByTestId(`location-pin-icon-${propertyPost.id}`)).toBeTruthy();
     expect(view.getByText('For Rent')).toBeTruthy();
+    expect(view.getByTestId(`listing-key-icon-${propertyPost.id}`)).toBeTruthy();
+
+    const locationStatusStyle = StyleSheet.flatten(
+      view.getByTestId(`location-status-row-${propertyPost.id}`).props.style,
+    );
+    const locationStyle = StyleSheet.flatten(
+      view.getByTestId(`location-row-${propertyPost.id}`).props.style,
+    );
+
+    expect(locationStatusStyle).toEqual(
+      expect.objectContaining({ flexDirection: 'row', flexWrap: 'wrap' }),
+    );
+    expect(locationStyle).toEqual(
+      expect.objectContaining({ flexShrink: 1, maxWidth: '100%' }),
+    );
+    expect(locationStyle.flex).toBeUndefined();
+
     expect(view.getByText('Apartment')).toBeTruthy();
     expect(view.getByText('3 bed')).toBeTruthy();
     expect(view.getByText('3 bath')).toBeTruthy();
     expect(view.getByLabelText('Property image posted by Boyd From')).toBeTruthy();
+    expect(view.getByTestId(`heart-icon-${propertyPost.id}`)).toBeTruthy();
+    expect(view.getByTestId(`chat-icon-${propertyPost.id}`)).toBeTruthy();
+    expect(view.getByTestId(`send-icon-${propertyPost.id}`)).toBeTruthy();
+    expect(view.getByTestId(`bookmark-icon-${propertyPost.id}`)).toBeTruthy();
 
     await view.unmount();
   });
@@ -99,6 +122,21 @@ describe('FeedPostCard', () => {
     expect(view.getByText('Lagos Property Community')).toBeTruthy();
     expect(view.queryByText('For Rent')).toBeNull();
     expect(view.queryByLabelText(/property image posted/i)).toBeNull();
+
+    await view.unmount();
+  });
+
+  it('shows the Figma tag icon for properties listed for sale', async () => {
+    const salePost: FeedPost = {
+      ...propertyPost,
+      id: '10000000-0000-4000-8000-000000000002',
+      listingStatus: 'FOR_SALE',
+    };
+    const view = await render(<FeedPostCard {...defaultProps} post={salePost} />);
+
+    expect(view.getByText('For Sale')).toBeTruthy();
+    expect(view.getByTestId(`listing-tag-icon-${salePost.id}`)).toBeTruthy();
+    expect(view.queryByTestId(`listing-key-icon-${salePost.id}`)).toBeNull();
 
     await view.unmount();
   });

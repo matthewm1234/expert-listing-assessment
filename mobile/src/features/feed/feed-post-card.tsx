@@ -8,6 +8,15 @@ import {
 } from 'react-native';
 import type { FeedPost } from '@/api/posts';
 import { AvatarImage } from '@/components/avatar-image';
+import {
+  BookmarkIcon,
+  ChatIcon,
+  HeartIcon,
+  KeyIcon,
+  MapPinIcon,
+  SendIcon,
+  TagIcon,
+} from '@/components/figma-icons';
 import { colors, spacing } from '@/theme/tokens';
 import { PostMedia } from './post-media';
 
@@ -113,29 +122,6 @@ function listingBadgeTextStyle(status: FeedPost['listingStatus']) {
   return [styles.listingBadgeText, styles.rentBadgeText];
 }
 
-function ActionGlyph({
-  children,
-  selected = false,
-  size = 22,
-}: {
-  children: string;
-  selected?: boolean;
-  size?: number;
-}) {
-  return (
-    <Text
-      accessibilityElementsHidden
-      style={[
-        styles.actionGlyph,
-        { fontSize: size, lineHeight: size + 2 },
-        selected && styles.actionGlyphSelected,
-      ]}
-    >
-      {children}
-    </Text>
-  );
-}
-
 export const FeedPostCard = memo(function FeedPostCard({
   post,
   isLikePending,
@@ -201,20 +187,38 @@ export const FeedPostCard = memo(function FeedPostCard({
         <Text style={styles.body}>{post.body}</Text>
 
         {post.location || listingStatus ? (
-          <View style={styles.locationStatusRow}>
+          <View
+            style={styles.locationStatusRow}
+            testID={`location-status-row-${post.id}`}
+          >
             {post.location ? (
-              <View style={styles.locationRow}>
-                <Text accessibilityElementsHidden style={styles.locationGlyph}>⌖</Text>
+              <View
+                style={styles.locationRow}
+                testID={`location-row-${post.id}`}
+              >
+                <MapPinIcon
+                  color={colors.icon}
+                  testID={`location-pin-icon-${post.id}`}
+                />
                 <Text numberOfLines={1} style={styles.locationText}>
                   {post.location}
                 </Text>
               </View>
-            ) : (
-              <View style={styles.locationSpacer} />
-            )}
+            ) : null}
 
             {listingStatus ? (
               <View style={listingBadgeStyle(post.listingStatus)}>
+                {post.listingStatus === 'FOR_RENT' ? (
+                  <KeyIcon
+                    color={colors.rentIcon}
+                    testID={`listing-key-icon-${post.id}`}
+                  />
+                ) : post.listingStatus === 'FOR_SALE' ? (
+                  <TagIcon
+                    color={colors.saleIcon}
+                    testID={`listing-tag-icon-${post.id}`}
+                  />
+                ) : null}
                 <Text style={listingBadgeTextStyle(post.listingStatus)}>
                   {listingStatus}
                 </Text>
@@ -274,9 +278,10 @@ export const FeedPostCard = memo(function FeedPostCard({
                 size="small"
               />
             ) : (
-              <ActionGlyph selected={post.viewerHasLiked} size={23}>
-                {post.viewerHasLiked ? '♥' : '♡'}
-              </ActionGlyph>
+              <HeartIcon
+                color={post.viewerHasLiked ? colors.primary : colors.icon}
+                testID={`heart-icon-${post.id}`}
+              />
             )}
             <Text
               style={[
@@ -295,7 +300,7 @@ export const FeedPostCard = memo(function FeedPostCard({
             hitSlop={8}
             style={({ pressed }) => [styles.actionButton, pressed && styles.buttonPressed]}
           >
-            <ActionGlyph>◯</ActionGlyph>
+            <ChatIcon color={colors.icon} testID={`chat-icon-${post.id}`} />
             <Text style={styles.actionCount}>{post.commentCount}</Text>
           </Pressable>
 
@@ -306,7 +311,7 @@ export const FeedPostCard = memo(function FeedPostCard({
             disabled
             style={styles.iconOnlyButton}
           >
-            <ActionGlyph size={23}>➤</ActionGlyph>
+            <SendIcon color={colors.icon} testID={`send-icon-${post.id}`} />
           </Pressable>
 
           <View style={styles.actionSpacer} />
@@ -318,7 +323,7 @@ export const FeedPostCard = memo(function FeedPostCard({
             disabled
             style={styles.iconOnlyButton}
           >
-            <ActionGlyph size={24}>▯</ActionGlyph>
+            <BookmarkIcon color={colors.icon} testID={`bookmark-icon-${post.id}`} />
           </Pressable>
         </View>
 
@@ -399,33 +404,32 @@ const styles = StyleSheet.create({
   locationStatusRow: {
     marginTop: 12,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.sm,
+    columnGap: spacing.sm,
+    rowGap: spacing.xs,
   },
   locationRow: {
-    flex: 1,
+    maxWidth: '100%',
     minWidth: 0,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
   },
-  locationGlyph: {
-    color: colors.textMuted,
-    fontSize: 15,
-    lineHeight: 17,
-  },
-  locationSpacer: {
-    flex: 1,
-  },
   locationText: {
-    flex: 1,
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: 12,
   },
   listingBadge: {
+    flexShrink: 0,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   rentBadge: {
     backgroundColor: colors.primaryMuted,
@@ -497,13 +501,6 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  actionGlyph: {
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  actionGlyphSelected: {
-    color: colors.primary,
   },
   actionCount: {
     color: colors.textMuted,

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { buildPublicAssetUrl } from '@/api/public-assets';
 import { AvatarImage } from '@/components/avatar-image';
+import { ExpertListingMark } from '@/components/figma-icons';
 import { colors, spacing } from '@/theme/tokens';
 
 export type FeedStory = {
@@ -55,9 +56,16 @@ export const FeedHeader = memo(function FeedHeader({
   return (
     <View style={styles.container}>
       <View style={styles.topRow}>
-        <View accessibilityRole="header" style={styles.brandRow}>
-          <Text accessibilityElementsHidden style={styles.brandMark}>↗</Text>
-          <Text style={styles.brand}>Expert Listing</Text>
+        <View
+          accessible
+          accessibilityLabel="Expert Listing"
+          accessibilityRole="header"
+          style={styles.brandRow}
+        >
+          <ExpertListingMark size={16} testID="expert-listing-mark" />
+          <Text testID="expert-listing-wordmark" style={styles.brandWordmark}>
+            Expert Listing
+          </Text>
         </View>
 
         <View style={styles.headerActions}>
@@ -111,20 +119,14 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: 3,
   },
-  brandMark: {
+  brandWordmark: {
     color: colors.brand,
-    fontSize: 29,
-    fontWeight: '800',
-    lineHeight: 31,
-    transform: [{ rotate: '-4deg' }],
-  },
-  brand: {
-    color: colors.brand,
-    fontSize: 23,
-    fontWeight: '700',
-    letterSpacing: -0.5,
+    fontSize: 19,
+    lineHeight: 22,
+    fontWeight: '600',
+    letterSpacing: -0.35,
   },
   headerActions: {
     flexDirection: 'row',

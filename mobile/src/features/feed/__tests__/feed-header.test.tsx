@@ -8,7 +8,9 @@ describe('FeedHeader', () => {
       <FeedHeader activeFilterCount={2} onOpenSidebar={onOpenSidebar} />,
     );
 
-    expect(view.getByText('Expert Listing')).toBeTruthy();
+    expect(view.getByRole('header', { name: 'Expert Listing' })).toBeTruthy();
+    expect(view.getByTestId('expert-listing-mark')).toBeTruthy();
+    expect(view.getByTestId('expert-listing-wordmark')).toHaveTextContent('Expert Listing');
     expect(view.getByText('Sign In')).toBeTruthy();
     expect(view.getAllByText('Jordan')).toHaveLength(2);
     expect(view.getByLabelText('Alex profile photo')).toBeTruthy();

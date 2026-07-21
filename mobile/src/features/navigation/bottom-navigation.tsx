@@ -1,20 +1,28 @@
-import { memo } from 'react';
+import { memo, type ComponentType } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  FeedIcon,
+  ListIcon,
+  NotificationIcon,
+  ProfileIcon,
+  SearchIcon,
+  type FigmaIconProps,
+} from '@/components/figma-icons';
 import { colors, spacing } from '@/theme/tokens';
 
 type NavigationItem = {
   key: 'feed' | 'search' | 'list' | 'notification' | 'profile';
   label: string;
-  icon: string;
+  Icon: ComponentType<FigmaIconProps>;
 };
 
 const navigationItems: readonly NavigationItem[] = [
-  { key: 'feed', label: 'Feed', icon: '⌂' },
-  { key: 'search', label: 'Search', icon: '⌕' },
-  { key: 'list', label: 'List', icon: '⊞' },
-  { key: 'notification', label: 'Notification', icon: '♢' },
-  { key: 'profile', label: 'Profile', icon: '♙' },
+  { key: 'feed', label: 'Feed', Icon: FeedIcon },
+  { key: 'search', label: 'Search', Icon: SearchIcon },
+  { key: 'list', label: 'List', Icon: ListIcon },
+  { key: 'notification', label: 'Notification', Icon: NotificationIcon },
+  { key: 'profile', label: 'Profile', Icon: ProfileIcon },
 ] as const;
 
 export const BottomNavigation = memo(function BottomNavigation() {
@@ -23,6 +31,7 @@ export const BottomNavigation = memo(function BottomNavigation() {
       <View accessibilityRole="tablist" style={styles.navigationRow}>
         {navigationItems.map((item) => {
           const isActive = item.key === 'feed';
+          const iconColor = isActive ? colors.navigationActive : colors.icon;
 
           return (
             <Pressable
@@ -34,12 +43,10 @@ export const BottomNavigation = memo(function BottomNavigation() {
               disabled={!isActive}
               style={styles.navigationItem}
             >
-              <Text
-                accessibilityElementsHidden
-                style={[styles.navigationIcon, isActive && styles.activeIcon]}
-              >
-                {item.icon}
-              </Text>
+              <item.Icon
+                color={iconColor}
+                testID={`bottom-navigation-${item.key}-icon`}
+              />
               <Text style={[styles.navigationLabel, isActive && styles.activeLabel]}>
                 {item.label}
               </Text>
@@ -83,20 +90,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  navigationIcon: {
-    color: colors.textMuted,
-    fontSize: 25,
-    lineHeight: 26,
-  },
-  activeIcon: {
-    color: colors.primary,
-  },
   navigationLabel: {
     color: colors.textMuted,
     fontSize: 10,
   },
   activeLabel: {
-    color: colors.primary,
+    color: colors.navigationActive,
     fontWeight: '700',
   },
   createButton: {
