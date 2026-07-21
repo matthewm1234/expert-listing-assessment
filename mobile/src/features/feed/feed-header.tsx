@@ -7,32 +7,35 @@ import {
   View,
   type ListRenderItem,
 } from 'react-native';
+import { buildPublicAssetUrl } from '@/api/public-assets';
+import { AvatarImage } from '@/components/avatar-image';
 import { colors, spacing } from '@/theme/tokens';
 
 export type FeedStory = {
   id: string;
   name: string;
-  initials: string;
-  backgroundColor: string;
+  imageUrl: string;
 };
 
 export const feedStories: readonly FeedStory[] = [
-  { id: 'alex', name: 'Alex', initials: 'AM', backgroundColor: '#D6C8BD' },
-  { id: 'jordan-one', name: 'Jordan', initials: 'JL', backgroundColor: '#B66D4B' },
-  { id: 'taylor', name: 'Taylor', initials: 'TK', backgroundColor: '#557C84' },
-  { id: 'jamie', name: 'Jamie', initials: 'JC', backgroundColor: '#70574C' },
-  { id: 'jordan-two', name: 'Jordan', initials: 'JO', backgroundColor: '#6A7080' },
-  { id: 'emma', name: 'Emma', initials: 'EO', backgroundColor: '#8A695E' },
+  { id: 'alex', name: 'Alex', imageUrl: buildPublicAssetUrl('/images/avatars/alex.webp') },
+  { id: 'jordan-one', name: 'Jordan', imageUrl: buildPublicAssetUrl('/images/avatars/jordan.webp') },
+  { id: 'taylor', name: 'Taylor', imageUrl: buildPublicAssetUrl('/images/avatars/matthew.webp') },
+  { id: 'jamie', name: 'Jamie', imageUrl: buildPublicAssetUrl('/images/avatars/jamie.webp') },
+  { id: 'jordan-two', name: 'Jordan', imageUrl: buildPublicAssetUrl('/images/avatars/stranger.webp') },
+  { id: 'emma', name: 'Emma', imageUrl: buildPublicAssetUrl('/images/avatars/felix.webp') },
 ] as const;
 
 const StoryAvatar = memo(function StoryAvatar({ story }: { story: FeedStory }) {
   return (
     <View style={styles.storyItem}>
-      <View style={styles.storyRing}>
-        <View style={[styles.storyAvatar, { backgroundColor: story.backgroundColor }]}>
-          <Text style={styles.storyInitials}>{story.initials}</Text>
-        </View>
-      </View>
+      <AvatarImage
+        name={story.name}
+        outlined
+        size={56}
+        testID={`story-avatar-${story.id}`}
+        uri={story.imageUrl}
+      />
       <Text numberOfLines={1} style={styles.storyName}>
         {story.name}
       </Text>
@@ -172,28 +175,6 @@ const styles = StyleSheet.create({
   storyItem: {
     width: 58,
     alignItems: 'center',
-  },
-  storyRing: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: colors.primary,
-    padding: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  storyAvatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  storyInitials: {
-    color: '#101214',
-    fontSize: 13,
-    fontWeight: '800',
   },
   storyName: {
     marginTop: 5,

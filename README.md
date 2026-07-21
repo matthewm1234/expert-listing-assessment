@@ -212,7 +212,7 @@ The default mobile route exposes Property, General, and Request tabs. Each tab r
 - Changing type resets the visible list position while preserving already fetched server-state pages.
 - API responses are validated with Zod before entering the query cache.
 - `FlatList` supports initial loading, retry, pull-to-refresh, empty, next-page loading, and next-page retry states.
-- Cards expose the seeded author, listing, price, location, and engagement data while real media rendering remains a later increment.
+- Cards render cached property media and author avatars served from the Express API, with fixed aspect ratios and initial fallbacks.
 - Liking an unliked post updates every cached feed containing that post immediately, then reconciles with the API response.
 - Failed like requests restore the previous cache values and show a dismissible error.
 - Comment counts open an Expo Router modal with a chronological comments list.
@@ -238,7 +238,16 @@ PostgreSQL is the feed source of truth, and `GET /api/posts` exposes it through 
 
 The deterministic seed contains 8 users, 36 posts, 48 comments, and 126 unique likes. The posts are evenly split across the three post types and include varied locations, communities, property types, and listing states for later API filtering tests.
 
-Media metadata is stored with property posts, while optimized static assets and media serving remain a later increment.
+Optimized WebP property and avatar assets are committed under `server/public/images`, served through the API origin, and referenced by deterministic seed records. The API converts stored relative paths into absolute URLs for posts and comments.
+
+
+## Feed media assets
+
+- Property images and profile avatars are served from `server/public/images` through Express.
+- The deterministic seed uses four optimized property images and eight user avatars derived from the supplied assessment design reference.
+- `expo-image` uses memory/disk caching, short transitions, fixed API dimensions, and a stable fallback surface.
+- Post and comment avatars use API URLs when available and fall back to initials without changing layout.
+- Rerun `npm run db:seed` after applying this increment so existing local records receive the new relative asset paths.
 
 ## Useful commands
 

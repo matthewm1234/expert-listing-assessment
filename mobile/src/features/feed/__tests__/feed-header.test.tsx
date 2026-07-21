@@ -11,6 +11,7 @@ describe('FeedHeader', () => {
     expect(view.getByText('Expert Listing')).toBeTruthy();
     expect(view.getByText('Sign In')).toBeTruthy();
     expect(view.getAllByText('Jordan')).toHaveLength(2);
+    expect(view.getByLabelText('Alex profile photo')).toBeTruthy();
 
     await fireEvent.press(
       view.getByRole('button', { name: 'Open sidebar, 2 active filters' }),

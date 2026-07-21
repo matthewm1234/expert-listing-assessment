@@ -1,3 +1,4 @@
+import { buildPublicAssetUrl } from '../../lib/public-assets';
 import { encodePostsCursor } from './posts.cursor';
 import type {
   FeedPostDto,
@@ -6,14 +7,6 @@ import type {
   PostsQuery,
   PostsRepository,
 } from './posts.types';
-
-function buildAbsoluteAssetUrl(path: string, publicBaseUrl: string): string {
-  if (/^https?:\/\//i.test(path)) {
-    return path;
-  }
-
-  return new URL(path, publicBaseUrl.endsWith('/') ? publicBaseUrl : `${publicBaseUrl}/`).toString();
-}
 
 function mapFeedPost(row: FeedPostRow, publicBaseUrl: string): FeedPostDto {
   return {
@@ -32,12 +25,15 @@ function mapFeedPost(row: FeedPostRow, publicBaseUrl: string): FeedPostDto {
       row.imageUrl === null
         ? null
         : {
-            url: buildAbsoluteAssetUrl(row.imageUrl, publicBaseUrl),
+            url: buildPublicAssetUrl(row.imageUrl, publicBaseUrl)!,
             width: row.imageWidth,
             height: row.imageHeight,
             placeholder: row.imagePlaceholder,
           },
-    author: row.author,
+    author: {
+      ...row.author,
+      avatarUrl: buildPublicAssetUrl(row.author.avatarUrl, publicBaseUrl),
+    },
     likeCount: row._count.likes,
     commentCount: row._count.comments,
     viewerHasLiked: row.likes.length > 0,

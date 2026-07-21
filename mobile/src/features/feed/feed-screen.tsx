@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { FeedFilters, FeedPost, PostType } from '@/api/posts';
+import { AvatarImage } from '@/components/avatar-image';
 import type { SidebarHotRequest } from '@/api/sidebar';
 import { useLikePostMutation } from '@/features/likes/like-mutation';
 import { BottomNavigation } from '@/features/navigation/bottom-navigation';
@@ -25,6 +26,7 @@ import {
 import { SidebarDrawer } from '@/features/sidebar/sidebar-drawer';
 import { colors, spacing } from '@/theme/tokens';
 import { FeedHeader } from './feed-header';
+import { PostMedia } from './post-media';
 import { usePostsFeed } from './feed-query';
 import { FeedTypeTabs, feedTypeLabel } from './feed-type-tabs';
 
@@ -94,8 +96,13 @@ const FeedPostCard = memo(function FeedPostCard({
   return (
     <View style={styles.card} testID={`feed-post-${post.id}`}>
       <View style={styles.authorRow}>
-        <View style={styles.avatarFallback}>
-          <Text style={styles.avatarInitial}>{post.author.displayName.slice(0, 1)}</Text>
+        <View style={styles.authorAvatar}>
+          <AvatarImage
+            name={post.author.displayName}
+            size={40}
+            testID={`post-author-avatar-${post.id}`}
+            uri={post.author.avatarUrl}
+          />
         </View>
         <View style={styles.authorCopy}>
           <Text style={styles.authorName}>{post.author.displayName}</Text>
@@ -116,12 +123,7 @@ const FeedPostCard = memo(function FeedPostCard({
       </View>
 
       {post.image ? (
-        <View style={styles.mediaPlaceholder}>
-          <Text style={styles.mediaPlaceholderTitle}>Property image available</Text>
-          <Text style={styles.metadata}>
-            {post.image.width ?? '?'} × {post.image.height ?? '?'}
-          </Text>
-        </View>
+        <PostMedia image={post.image} authorName={post.author.displayName} />
       ) : null}
 
       <View style={styles.engagementRow}>
@@ -494,19 +496,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  avatarFallback: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
+  authorAvatar: {
     marginRight: spacing.sm,
-  },
-  avatarInitial: {
-    color: colors.text,
-    fontWeight: '700',
-    fontSize: 18,
   },
   authorCopy: {
     flex: 1,
@@ -550,21 +541,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontWeight: '700',
     fontSize: 13,
-  },
-  mediaPlaceholder: {
-    marginTop: spacing.md,
-    minHeight: 120,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  mediaPlaceholderTitle: {
-    color: colors.text,
-    fontWeight: '600',
-    marginBottom: spacing.xs,
   },
   engagementRow: {
     marginTop: spacing.md,

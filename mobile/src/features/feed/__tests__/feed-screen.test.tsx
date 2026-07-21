@@ -15,16 +15,16 @@ const post: FeedPost = {
   bedrooms: 3,
   bathrooms: 3,
   image: {
-    url: 'http://localhost:4000/images/property-01.webp',
-    width: 1200,
-    height: 900,
+    url: 'http://localhost:4000/images/properties/property-modern-house.webp',
+    width: 960,
+    height: 720,
     placeholder: null,
   },
   author: {
     id: '00000000-0000-4000-8000-000000000003',
     displayName: 'Boyd From',
     username: 'boyd.from',
-    avatarUrl: null,
+    avatarUrl: 'http://localhost:4000/images/avatars/boyd.webp',
     roleLabel: 'Developer',
   },
   likeCount: 8,
@@ -58,6 +58,8 @@ describe('FeedListView', () => {
     expect(view.getByText(/Newly serviced 3-bedroom apartment/)).toBeTruthy();
     expect(view.getByText('⌖ Lekki Phase 1, Lagos')).toBeTruthy();
     expect(view.getByText('For Rent')).toBeTruthy();
+    expect(view.getByLabelText('Boyd From profile photo')).toBeTruthy();
+    expect(view.getByLabelText('Property image posted by Boyd From')).toBeTruthy();
 
     await view.unmount();
   });

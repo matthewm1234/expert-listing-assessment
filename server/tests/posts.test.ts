@@ -64,7 +64,7 @@ function makePost(overrides: Partial<FeedPostRow> = {}): FeedPostRow {
       id: '00000000-0000-4000-8000-000000000003',
       displayName: 'Boyd From',
       username: 'boyd.from',
-      avatarUrl: null,
+      avatarUrl: '/images/avatars/boyd.webp',
       roleLabel: 'Developer',
     },
     _count: { likes: 23, comments: 8 },
@@ -121,6 +121,9 @@ describe('GET /api/posts', () => {
         url: 'http://localhost:4000/images/property-01.webp',
         width: 1200,
         height: 900,
+      },
+      author: {
+        avatarUrl: 'http://localhost:4000/images/avatars/boyd.webp',
       },
     });
     expect(response.body.data.pageInfo).toEqual({ hasNextPage: false, nextCursor: null });

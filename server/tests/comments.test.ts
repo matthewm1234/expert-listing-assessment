@@ -46,7 +46,7 @@ const comment: CommentRow = {
     id: DEMO_USER_ID,
     displayName: 'Matthew Monday',
     username: 'matthew.monday',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/matthew.webp',
   },
 };
 
@@ -101,7 +101,10 @@ describe('post comments API', () => {
       {
         id: comment.id,
         body: comment.body,
-        author: comment.author,
+        author: {
+          ...comment.author,
+          avatarUrl: 'http://localhost:4000/images/avatars/matthew.webp',
+        },
         createdAt: '2026-07-20T22:30:00.000Z',
       },
     ]);
@@ -128,7 +131,10 @@ describe('post comments API', () => {
       comment: {
         id: comment.id,
         body: comment.body,
-        author: comment.author,
+        author: {
+          ...comment.author,
+          avatarUrl: 'http://localhost:4000/images/avatars/matthew.webp',
+        },
         createdAt: '2026-07-20T22:30:00.000Z',
       },
       commentCount: 9,

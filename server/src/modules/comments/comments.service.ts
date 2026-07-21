@@ -1,4 +1,5 @@
 import { AppError } from '../../lib/app-error';
+import { buildPublicAssetUrl } from '../../lib/public-assets';
 import type {
   CommentDto,
   CommentsListDto,
@@ -16,11 +17,14 @@ function mapComment(comment: {
     username: string;
     avatarUrl: string | null;
   };
-}): CommentDto {
+}, publicBaseUrl: string): CommentDto {
   return {
     id: comment.id,
     body: comment.body,
-    author: comment.author,
+    author: {
+      ...comment.author,
+      avatarUrl: buildPublicAssetUrl(comment.author.avatarUrl, publicBaseUrl),
+    },
     createdAt: comment.createdAt.toISOString(),
   };
 }
@@ -29,6 +33,7 @@ export async function listComments(
   repository: CommentsRepository,
   postId: string,
   limit: number,
+  publicBaseUrl: string,
 ): Promise<CommentsListDto> {
   const result = await repository.listForPost({ postId, limit });
 
@@ -36,7 +41,9 @@ export async function listComments(
     throw new AppError(404, 'POST_NOT_FOUND', 'The requested post does not exist.');
   }
 
-  return { items: result.comments.map(mapComment) };
+  return {
+    items: result.comments.map((comment) => mapComment(comment, publicBaseUrl)),
+  };
 }
 
 export async function createComment(
@@ -44,6 +51,7 @@ export async function createComment(
   postId: string,
   userId: string,
   body: string,
+  publicBaseUrl: string,
 ): Promise<CreateCommentDto> {
   const result = await repository.createForPost({ postId, userId, body });
 
@@ -56,7 +64,7 @@ export async function createComment(
   }
 
   return {
-    comment: mapComment(result.comment),
+    comment: mapComment(result.comment, publicBaseUrl),
     commentCount: result.commentCount,
   };
 }

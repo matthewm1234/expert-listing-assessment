@@ -1,7 +1,7 @@
 export const DEMO_USER_ID = '00000000-0000-4000-8000-000000000001';
 export const SEED_ANCHOR_KEY = 'demo-seed-anchor';
 export const SEED_VERSION_KEY = 'demo-seed-version';
-export const SEED_VERSION = 'feed-data-foundation-v1';
+export const SEED_VERSION = 'feed-media-assets-v1';
 
 export type SeedPostType = 'PROPERTY' | 'GENERAL' | 'REQUEST';
 export type SeedListingStatus = 'FOR_RENT' | 'FOR_SALE' | 'REQUESTED';
@@ -60,56 +60,56 @@ const users: SeedUser[] = [
     id: DEMO_USER_ID,
     displayName: 'Matthew Monday',
     username: 'matthew.monday',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/matthew.webp',
     roleLabel: 'Mobile Developer',
   },
   {
     id: '00000000-0000-4000-8000-000000000002',
     displayName: 'Maurice U',
     username: 'maurice.u',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/maurice.webp',
     roleLabel: 'Individual',
   },
   {
     id: '00000000-0000-4000-8000-000000000003',
     displayName: 'Boyd From',
     username: 'boyd.from',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/boyd.webp',
     roleLabel: 'Developer',
   },
   {
     id: '00000000-0000-4000-8000-000000000004',
     displayName: 'Stranger Dan',
     username: 'stranger.dan',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/stranger.webp',
     roleLabel: 'Agent',
   },
   {
     id: '00000000-0000-4000-8000-000000000005',
     displayName: 'Felix Okon',
     username: 'felix.okon',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/felix.webp',
     roleLabel: 'Broker',
   },
   {
     id: '00000000-0000-4000-8000-000000000006',
     displayName: 'Alex Morgan',
     username: 'alex.morgan',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/alex.webp',
     roleLabel: 'Property Manager',
   },
   {
     id: '00000000-0000-4000-8000-000000000007',
     displayName: 'Jordan Lee',
     username: 'jordan.lee',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/jordan.webp',
     roleLabel: 'Home Seeker',
   },
   {
     id: '00000000-0000-4000-8000-000000000008',
     displayName: 'Jamie Chen',
     username: 'jamie.chen',
-    avatarUrl: null,
+    avatarUrl: '/images/avatars/jamie.webp',
     roleLabel: 'Architect',
   },
 ];
@@ -128,6 +128,30 @@ const communities = [
   'Lagos Renters Hub',
   'Island Professionals',
   'First-Time Buyers NG',
+] as const;
+
+
+const propertyMedia = [
+  {
+    url: '/images/properties/property-modern-house.webp',
+    width: 960,
+    height: 720,
+  },
+  {
+    url: '/images/properties/property-modern-house-close.webp',
+    width: 960,
+    height: 720,
+  },
+  {
+    url: '/images/properties/property-modern-house-alt.webp',
+    width: 960,
+    height: 720,
+  },
+  {
+    url: '/images/properties/property-interior.webp',
+    width: 960,
+    height: 720,
+  },
 ] as const;
 
 const propertyBodies = [
@@ -195,7 +219,10 @@ function minutesBefore(anchor: Date, minutes: number): Date {
 }
 
 export function buildFeedSeedData(anchor: Date): FeedSeedData {
-  const propertyPosts: SeedPost[] = propertyBodies.map((body, index) => ({
+  const propertyPosts: SeedPost[] = propertyBodies.map((body, index) => {
+    const media = propertyMedia[index % propertyMedia.length]!;
+
+    return {
     id: uuidFor('1', index + 1),
     authorId: users[(index % (users.length - 2)) + 2]!.id,
     type: 'PROPERTY',
@@ -208,12 +235,13 @@ export function buildFeedSeedData(anchor: Date): FeedSeedData {
     currency: 'NGN',
     bedrooms: [3, 2, 4, 1][index % 4]!,
     bathrooms: [3, 2, 4, 1][index % 4]!,
-    imageUrl: `/images/property-${String(index + 1).padStart(2, '0')}.webp`,
-    imageWidth: 1200,
-    imageHeight: index % 2 === 0 ? 900 : 1200,
+    imageUrl: media.url,
+    imageWidth: media.width,
+    imageHeight: media.height,
     imagePlaceholder: null,
     createdAt: minutesBefore(anchor, 15 + index * 42),
-  }));
+    };
+  });
 
   const generalPosts: SeedPost[] = generalBodies.map((body, index) => ({
     id: uuidFor('1', index + 13),

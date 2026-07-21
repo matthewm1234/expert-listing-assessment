@@ -23,7 +23,7 @@ This file records the main bootstrap choices that affect local development and l
 - Add cursor-supporting indexes beginning with post type, creation time, and ID.
 - Use stable UUIDs and a persisted seed-time anchor so repeated seeds preserve ordering and relative timestamps.
 - Update only deterministic seed records; do not delete unrelated developer-created rows during a normal seed run.
-- Store property media metadata now and add static media delivery in a later increment.
+- Store property media metadata separately from image bytes and serve optimized static demo assets through the API origin.
 
 ## Posts API
 
@@ -32,7 +32,7 @@ This file records the main bootstrap choices that affect local development and l
 - Apply all feed filters in PostgreSQL; free-text filter values use exact, case-insensitive matching.
 - Treat `x-user-id` as optional for the demo and fall back to the configured demo user.
 - Select viewer like state with the feed query while using `_count` for authoritative like and comment totals.
-- Convert stored image paths into absolute API URLs in the response mapper; static media delivery remains a later increment.
+- Convert stored image and avatar paths into absolute API URLs in response mappers so the mobile client never constructs deployment-specific URLs.
 
 ## Mobile feed vertical slice
 
@@ -105,4 +105,14 @@ This file records the main bootstrap choices that affect local development and l
 - Mark only Feed as active and expose the other destinations as intentionally unavailable assessment placeholders rather than building unrequested screens.
 - Keep the floating create action visual because listing creation is explicitly outside the assessment scope.
 - Use lightweight text-based symbols instead of adding another native or font dependency; detailed icon matching can be revisited only if final visual review proves it necessary.
-- Retain initial-based story avatars for this increment so application chrome can be verified independently from the real media and avatar asset increment.
+- Keep the shell independent from media loading; the following increment replaces initials with cached image assets without changing navigation behaviour.
+
+
+## Feed media and avatar assets
+
+- Commit a small optimized WebP set derived from the supplied assessment design reference so local, hosted, and recorded demos use deterministic media without third-party image-host risk.
+- Serve `/images` from Express and use production cache headers only in production; development remains immediately refreshable.
+- Store only relative media paths in PostgreSQL. Development responses use the incoming request host so Android emulator URLs remain reachable, while production maps them against the configured `PUBLIC_BASE_URL`.
+- Use `expo-image` with memory/disk caching, a short transition, `recyclingKey`, and dimensions supplied by the API to avoid feed-card layout jumps.
+- Reuse one avatar component for story, post, and comment contexts, retaining a deterministic initial fallback when an image is missing or fails.
+- Cycle four feed-sized property assets through the deterministic Property records instead of committing twelve duplicate files.

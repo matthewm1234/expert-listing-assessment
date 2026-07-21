@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { PostComment } from '@/api/comments';
+import { AvatarImage } from '@/components/avatar-image';
 import { colors, spacing } from '@/theme/tokens';
 import {
   useCreatePostCommentMutation,
@@ -41,8 +42,13 @@ type CommentsViewProps = {
 function CommentRow({ comment }: { comment: PostComment }) {
   return (
     <View style={styles.commentRow} testID={`comment-${comment.id}`}>
-      <View style={styles.avatarFallback}>
-        <Text style={styles.avatarInitial}>{comment.author.displayName.slice(0, 1)}</Text>
+      <View style={styles.commentAvatar}>
+        <AvatarImage
+          name={comment.author.displayName}
+          size={36}
+          testID={`comment-author-avatar-${comment.id}`}
+          uri={comment.author.avatarUrl}
+        />
       </View>
       <View style={styles.commentCopy}>
         <Text style={styles.authorName}>{comment.author.displayName}</Text>
@@ -269,19 +275,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
   },
-  avatarFallback: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
+  commentAvatar: {
     marginRight: spacing.sm,
-  },
-  avatarInitial: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: '700',
   },
   commentCopy: {
     flex: 1,

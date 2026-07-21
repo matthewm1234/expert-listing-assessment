@@ -9,7 +9,7 @@ const comment: PostComment = {
     id: '00000000-0000-4000-8000-000000000001',
     displayName: 'Matthew Monday',
     username: 'matthew.monday',
-    avatarUrl: null,
+    avatarUrl: 'http://localhost:4000/images/avatars/matthew.webp',
   },
   createdAt: '2026-07-20T22:10:00.000Z',
 };
@@ -39,6 +39,7 @@ describe('CommentsView', () => {
 
     expect(view.getByText('Matthew Monday')).toBeTruthy();
     expect(view.getByText('Is inspection still available?')).toBeTruthy();
+    expect(view.getByLabelText('Matthew Monday profile photo')).toBeTruthy();
     await fireEvent.press(view.getByRole('button', { name: 'Close comments' }));
     expect(onClose).toHaveBeenCalledTimes(1);
 

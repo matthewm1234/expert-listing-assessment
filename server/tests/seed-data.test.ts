@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildFeedSeedData, DEMO_USER_ID } from '../prisma/seed-data';
 
@@ -68,6 +70,21 @@ describe('deterministic feed seed data', () => {
       ),
     ).toBe(true);
     expect(requestPosts.every((post) => post.listingStatus === 'REQUESTED')).toBe(true);
+  });
+
+
+  it('references committed avatar and property media assets', () => {
+    const propertyPosts = seed.posts.filter((post) => post.type === 'PROPERTY');
+
+    for (const user of seed.users) {
+      expect(user.avatarUrl).not.toBeNull();
+      expect(existsSync(resolve('public', user.avatarUrl!.replace(/^\//, '')))).toBe(true);
+    }
+
+    for (const post of propertyPosts) {
+      expect(post.imageUrl).not.toBeNull();
+      expect(existsSync(resolve('public', post.imageUrl!.replace(/^\//, '')))).toBe(true);
+    }
   });
 
   it('returns the same content and timestamps for the same anchor', () => {

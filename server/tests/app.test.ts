@@ -135,6 +135,26 @@ describe('API bootstrap', () => {
     });
   });
 
+
+  it('serves the committed feed media through the API origin', async () => {
+    const app = createApp({
+      env,
+      database: createDatabaseMock(),
+      postsRepository: createPostsRepositoryMock(),
+      likesRepository: createLikesRepositoryMock(),
+      commentsRepository: createCommentsRepositoryMock(),
+      sidebarRepository,
+    });
+
+    const response = await request(app).get(
+      '/images/properties/property-modern-house.webp',
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('image/webp');
+    expect(response.body).toBeInstanceOf(Buffer);
+  });
+
   it('returns the standard envelope for an unknown route', async () => {
     const app = createApp({
       env,

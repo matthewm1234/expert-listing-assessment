@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { AppEnv } from './config/env';
 import { createCorsOptions } from './config/cors';
+import { resolvePublicImagesDirectory } from './lib/public-assets';
 import { errorHandler } from './middleware/error-handler';
 import { notFound } from './middleware/not-found';
 import { requestContext } from './middleware/request-context';
@@ -43,6 +44,14 @@ export function createApp({
   app.use(helmet());
   app.use(cors(createCorsOptions(env.CORS_ORIGINS)));
   app.use(express.json({ limit: '64kb' }));
+  app.use(
+    '/images',
+    express.static(resolvePublicImagesDirectory(), {
+      fallthrough: true,
+      immutable: env.NODE_ENV === 'production',
+      maxAge: env.NODE_ENV === 'production' ? '7d' : 0,
+    }),
+  );
 
   app.use('/api/health', createHealthRouter(database));
   app.use('/api/sidebar', createSidebarRouter(sidebarRepository));
