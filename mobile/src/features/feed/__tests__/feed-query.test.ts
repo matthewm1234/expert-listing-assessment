@@ -6,4 +6,20 @@ describe('postsFeedQueryKey', () => {
     expect(postsFeedQueryKey('GENERAL')).toEqual(['posts', { type: 'GENERAL' }]);
     expect(postsFeedQueryKey('REQUEST')).toEqual(['posts', { type: 'REQUEST' }]);
   });
+
+  it('creates independent cache entries for applied filters', () => {
+    expect(
+      postsFeedQueryKey('PROPERTY', {
+        location: 'Lekki Phase 1, Lagos',
+        listingStatus: 'FOR_RENT',
+      }),
+    ).toEqual([
+      'posts',
+      {
+        type: 'PROPERTY',
+        location: 'Lekki Phase 1, Lagos',
+        listingStatus: 'FOR_RENT',
+      },
+    ]);
+  });
 });

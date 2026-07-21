@@ -55,17 +55,33 @@ const postsEnvelopeSchema = z.object({
 });
 
 export type PostType = z.infer<typeof postTypeSchema>;
+export type ListingStatus = z.infer<typeof listingStatusSchema>;
 export type FeedPost = z.infer<typeof feedPostSchema>;
 export type PostsPage = z.infer<typeof postsPageSchema>;
 
-export type FetchPostsInput = {
+export type FeedFilters = {
+  location?: string;
+  community?: string;
+  listingStatus?: ListingStatus;
+  propertyType?: string;
+};
+
+export type FetchPostsInput = FeedFilters & {
   type: PostType;
   limit?: number;
   cursor?: string;
   signal?: AbortSignal;
 };
 
-export function buildPostsPath({ type, limit = 5, cursor }: Omit<FetchPostsInput, 'signal'>): string {
+export function buildPostsPath({
+  type,
+  limit = 5,
+  cursor,
+  location,
+  community,
+  listingStatus,
+  propertyType,
+}: Omit<FetchPostsInput, 'signal'>): string {
   const searchParams = new URLSearchParams({
     type,
     limit: String(limit),
@@ -73,6 +89,22 @@ export function buildPostsPath({ type, limit = 5, cursor }: Omit<FetchPostsInput
 
   if (cursor) {
     searchParams.set('cursor', cursor);
+  }
+
+  if (location) {
+    searchParams.set('location', location);
+  }
+
+  if (community) {
+    searchParams.set('community', community);
+  }
+
+  if (listingStatus) {
+    searchParams.set('listingStatus', listingStatus);
+  }
+
+  if (propertyType) {
+    searchParams.set('propertyType', propertyType);
   }
 
   return `/posts?${searchParams.toString()}`;

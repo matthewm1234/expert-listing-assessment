@@ -98,6 +98,26 @@ describe('FeedListView', () => {
     await view.unmount();
   });
 
+  it('offers to clear filters when a filtered feed is empty', async () => {
+    const onClearFilters = jest.fn();
+    const view = await render(
+      <FeedListView
+        {...defaultProps}
+        posts={[]}
+        hasActiveFilters
+        onClearFilters={onClearFilters}
+      />,
+    );
+
+    expect(view.getByText('No property posts match these filters')).toBeTruthy();
+    await fireEvent.press(
+      view.getByRole('button', { name: 'Clear active feed filters' }),
+    );
+    expect(onClearFilters).toHaveBeenCalledTimes(1);
+
+    await view.unmount();
+  });
+
   it('shows an initial error and retries', async () => {
     const onRetry = jest.fn();
     const view = await render(

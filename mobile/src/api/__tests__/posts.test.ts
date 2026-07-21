@@ -51,6 +51,21 @@ describe('posts API contract', () => {
     ).toBe('/posts?type=PROPERTY&limit=5&cursor=opaque+cursor%2Fvalue');
   });
 
+  it('adds sidebar filters to the posts request', () => {
+    expect(
+      buildPostsPath({
+        type: 'PROPERTY',
+        limit: 10,
+        location: 'Lekki Phase 1, Lagos',
+        community: 'Lekki Property Circle',
+        listingStatus: 'FOR_RENT',
+        propertyType: 'Apartment',
+      }),
+    ).toBe(
+      '/posts?type=PROPERTY&limit=10&location=Lekki+Phase+1%2C+Lagos&community=Lekki+Property+Circle&listingStatus=FOR_RENT&propertyType=Apartment',
+    );
+  });
+
   it('parses a valid posts envelope', () => {
     const page = parsePostsEnvelope(validEnvelope);
 

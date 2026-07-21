@@ -85,3 +85,14 @@ This file records the main bootstrap choices that affect local development and l
 - Derive filter options from current post data, remove nulls and duplicates, and return alphabetically sorted values with listing statuses in a deliberate product order.
 - Keep the endpoint viewer-independent because its content is shared discovery data.
 - Keep this increment backend-only; the drawer, draft/applied filter state, and filtered feed queries remain the next independently verifiable mobile slice.
+
+## Mobile sidebar and feed filtering
+
+- Open the assessment sidebar from the top-right menu and present it as a right-aligned modal drawer using React Native primitives, avoiding another navigation dependency.
+- Fetch Trending Locations, Hot Requests, Top Communities, and filter options through one cached `GET /api/sidebar` query when the drawer is opened.
+- Keep draft filter choices inside the drawer and leave the visible feed unchanged until Apply is pressed.
+- Use single-select values for location, community, listing status, and property type to keep the three-day assessment interaction clear and the API contract simple.
+- Include normalized filters in both the posts request and the TanStack Query key so each filter combination owns independent cursor pages.
+- Reset the visible list position when filters change while preserving previously fetched query caches for fast return.
+- Treat Hot Requests as navigation shortcuts: switch to the Request feed and apply the request's location/community context.
+- Make Clear remove all applied filters, close the drawer, and return the active feed to its unfiltered first page.

@@ -11,8 +11,17 @@ import {
   type ListRenderItem,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { FeedPost, PostType } from '@/api/posts';
+import type { FeedFilters, FeedPost, PostType } from '@/api/posts';
+import type { SidebarHotRequest } from '@/api/sidebar';
 import { useLikePostMutation } from '@/features/likes/like-mutation';
+import {
+  activeFeedFilterCount,
+  adaptFeedFiltersToPostType,
+  EMPTY_FEED_FILTERS,
+  normalizeFeedFilters,
+  serializeFeedFilters,
+} from '@/features/sidebar/feed-filters';
+import { SidebarDrawer } from '@/features/sidebar/sidebar-drawer';
 import { colors, spacing } from '@/theme/tokens';
 import { usePostsFeed } from './feed-query';
 import { FeedTypeTabs, feedTypeLabel } from './feed-type-tabs';
@@ -34,6 +43,8 @@ type FeedListViewProps = {
   onLikePost: (post: FeedPost) => void;
   onOpenComments: (postId: string) => void;
   likingPostId?: string;
+  hasActiveFilters?: boolean;
+  onClearFilters?: () => void;
 };
 
 function formatPrice(post: FeedPost): string | null {
@@ -174,6 +185,8 @@ export function FeedListView({
   onLikePost,
   onOpenComments,
   likingPostId,
+  hasActiveFilters = false,
+  onClearFilters,
 }: FeedListViewProps) {
   const feedLabel = feedTypeLabel(postType);
   const feedLabelLower = feedLabel.toLowerCase();
@@ -225,8 +238,26 @@ export function FeedListView({
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       ListEmptyComponent={
         <View style={styles.centerState}>
-          <Text style={styles.stateTitle}>No {feedLabelLower} posts yet</Text>
-          <Text style={styles.stateMessage}>The API returned an empty first page.</Text>
+          <Text style={styles.stateTitle}>
+            {hasActiveFilters
+              ? `No ${feedLabelLower} posts match these filters`
+              : `No ${feedLabelLower} posts yet`}
+          </Text>
+          <Text style={styles.stateMessage}>
+            {hasActiveFilters
+              ? 'Clear the active filters or try another combination.'
+              : 'The API returned an empty first page.'}
+          </Text>
+          {hasActiveFilters && onClearFilters ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear active feed filters"
+              onPress={onClearFilters}
+              style={({ pressed }) => [styles.retryButton, pressed && styles.buttonPressed]}
+            >
+              <Text style={styles.retryButtonText}>Clear filters</Text>
+            </Pressable>
+          ) : null}
         </View>
       }
       ListFooterComponent={
@@ -263,7 +294,9 @@ export function FeedListView({
 export function FeedScreen() {
   const router = useRouter();
   const [activeType, setActiveType] = useState<PostType>('PROPERTY');
-  const postsQuery = usePostsFeed(activeType);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState<FeedFilters>(EMPTY_FEED_FILTERS);
+  const postsQuery = usePostsFeed(activeType, appliedFilters);
   const likeMutation = useLikePostMutation();
   const {
     isError: isLikeError,
@@ -276,6 +309,8 @@ export function FeedScreen() {
     () => postsQuery.data?.pages.flatMap((page) => page.items) ?? [],
     [postsQuery.data],
   );
+  const activeFilterCount = activeFeedFilterCount(appliedFilters);
+  const feedListKey = `${activeType}:${serializeFeedFilters(appliedFilters)}`;
 
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = postsQuery;
   const likePost = useCallback(
@@ -299,6 +334,7 @@ export function FeedScreen() {
       }
 
       resetLike();
+      setAppliedFilters((current) => adaptFeedFiltersToPostType(current, type));
       setActiveType(type);
     },
     [activeType, resetLike],
@@ -308,6 +344,27 @@ export function FeedScreen() {
       void fetchNextPage();
     }
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  const applyFilters = useCallback((filters: FeedFilters) => {
+    resetLike();
+    setAppliedFilters(normalizeFeedFilters(filters));
+    setIsSidebarOpen(false);
+  }, [resetLike]);
+  const clearFilters = useCallback(() => {
+    resetLike();
+    setAppliedFilters(EMPTY_FEED_FILTERS);
+    setIsSidebarOpen(false);
+  }, [resetLike]);
+  const selectHotRequest = useCallback((request: SidebarHotRequest) => {
+    resetLike();
+    setActiveType('REQUEST');
+    setAppliedFilters(
+      normalizeFeedFilters({
+        ...(request.location ? { location: request.location } : {}),
+        ...(request.community ? { community: request.community } : {}),
+      }),
+    );
+    setIsSidebarOpen(false);
+  }, [resetLike]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -317,10 +374,44 @@ export function FeedScreen() {
           <Text style={styles.brand}>Expert Listing</Text>
           <Text style={styles.headerSubtitle}>API-backed mobile feed</Text>
         </View>
-        <Text style={styles.activeFeedBadge}>{feedTypeLabel(activeType)}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            activeFilterCount > 0
+              ? `Open sidebar, ${activeFilterCount} active filters`
+              : 'Open sidebar'
+          }
+          onPress={() => setIsSidebarOpen(true)}
+          style={({ pressed }) => [styles.menuButton, pressed && styles.buttonPressed]}
+        >
+          <Text style={styles.menuIcon}>☰</Text>
+          {activeFilterCount > 0 ? (
+            <View style={styles.filterCountBadge}>
+              <Text style={styles.filterCountText}>{activeFilterCount}</Text>
+            </View>
+          ) : null}
+        </Pressable>
       </View>
 
       <FeedTypeTabs activeType={activeType} onSelectType={selectFeedType} />
+
+      {activeFilterCount > 0 ? (
+        <View style={styles.appliedFiltersBar}>
+          <Text numberOfLines={1} style={styles.appliedFiltersText}>
+            {activeFilterCount} active {activeFilterCount === 1 ? 'filter' : 'filters'}
+            {appliedFilters.location ? ` · ${appliedFilters.location}` : ''}
+            {appliedFilters.community ? ` · ${appliedFilters.community}` : ''}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Clear active feed filters"
+            onPress={clearFilters}
+            style={({ pressed }) => [styles.clearFiltersButton, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.clearFiltersText}>Clear</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {isLikeError ? (
         <Pressable
@@ -334,7 +425,7 @@ export function FeedScreen() {
       ) : null}
 
       <FeedListView
-        key={activeType}
+        key={feedListKey}
         postType={activeType}
         posts={posts}
         isInitialLoading={postsQuery.isPending}
@@ -351,6 +442,18 @@ export function FeedScreen() {
         onLikePost={likePost}
         onOpenComments={openComments}
         likingPostId={isLikePending ? likingPostId : undefined}
+        hasActiveFilters={activeFilterCount > 0}
+        onClearFilters={clearFilters}
+      />
+
+      <SidebarDrawer
+        visible={isSidebarOpen}
+        activeType={activeType}
+        appliedFilters={appliedFilters}
+        onClose={() => setIsSidebarOpen(false)}
+        onApply={applyFilters}
+        onClear={clearFilters}
+        onSelectHotRequest={selectHotRequest}
       />
     </SafeAreaView>
   );
@@ -380,14 +483,61 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 12,
   },
-  activeFeedBadge: {
-    color: colors.primary,
-    borderColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+  menuButton: {
+    minWidth: 48,
+    minHeight: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  menuIcon: {
+    color: colors.text,
+    fontSize: 23,
+    lineHeight: 25,
+  },
+  filterCountBadge: {
+    position: 'absolute',
+    top: 1,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
+  filterCountText: {
+    color: colors.text,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  appliedFiltersBar: {
+    minHeight: 42,
+    paddingHorizontal: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  appliedFiltersText: {
+    flex: 1,
+    color: colors.textMuted,
     fontSize: 12,
+  },
+  clearFiltersButton: {
+    minWidth: 48,
+    minHeight: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearFiltersText: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '700',
   },
   listContent: {
     paddingVertical: spacing.sm,

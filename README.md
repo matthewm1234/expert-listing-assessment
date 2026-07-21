@@ -13,6 +13,8 @@ The project foundation, backend feed path, and mobile vertical slice are verifie
 - `GET /api/posts` provides cursor pagination and server-side filtering
 - `GET /api/sidebar` returns ranked discovery sections and database-derived filter options
 - the default mobile route exposes paginated Property, General, and Request feeds
+- a right-side mobile drawer loads Trending Locations, Hot Requests, Top Communities, and database-derived filter options
+- applied sidebar filters are sent directly to `GET /api/posts` and reset cursor pagination
 - `POST /api/posts/:id/like` safely creates a like without duplicates
 - the mobile feed applies optimistic like updates and rolls back on failure
 - `GET /api/posts/:id/comments` lists comments in stable chronological order
@@ -21,7 +23,7 @@ The project foundation, backend feed path, and mobile vertical slice are verifie
 - successful comment creation updates cached comments and the authoritative feed count
 - TypeScript, lint, and test checks pass
 
-The feed deliberately uses basic cards and media placeholders. Final Figma styling, real media rendering, unlike behaviour, and the mobile sidebar/filter interface remain later increments.
+The feed deliberately uses basic cards and media placeholders. Final Figma styling, real media rendering, unlike behaviour, bottom navigation, and the profile/story row remain later increments.
 
 ## Stack
 
@@ -165,7 +167,7 @@ The endpoint does not require authentication or a viewer header. Hot Requests ar
 curl -sS 'http://localhost:4000/api/sidebar'
 ```
 
-The mobile drawer and applying these options to `GET /api/posts` are intentionally implemented in the next independent increment.
+The mobile drawer consumes this endpoint, keeps draft selections separate from applied filters, and sends applied filters to `GET /api/posts`.
 
 ### `POST /api/posts/:id/like`
 
@@ -216,6 +218,12 @@ The default mobile route exposes Property, General, and Request tabs. Each tab r
 - The composer trims and validates drafts up to 500 characters, preserves failed submissions, and clears only after success.
 - Successful submissions append the returned comment and update the authoritative count in every cached feed containing the post.
 - Keyboard avoidance keeps the composer usable while typing.
+- The header menu opens a right-side drawer backed by `GET /api/sidebar`.
+- Trending Locations and Top Communities populate single-select draft filters; filters do not affect the feed until Apply is pressed.
+- Location, community, listing status, and property type are included in both the TanStack Query key and the API request, so every combination has independent cursor pages.
+- Applied-filter changes remount the visible list at the top while preserving previously fetched cache entries.
+- Hot Requests switch to the Request feed and apply their location/community context immediately.
+- Empty filtered feeds offer a direct Clear filters action.
 - The bootstrap health screen remains available at `/diagnostic`.
 
 ## Feed data foundation
