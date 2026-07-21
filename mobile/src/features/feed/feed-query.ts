@@ -3,9 +3,11 @@ import { fetchPostsPage, type PostType } from '@/api/posts';
 
 const FEED_PAGE_SIZE = 5;
 
+export const postsFeedQueryKey = (type: PostType) => ['posts', { type }] as const;
+
 export function usePostsFeed(type: PostType) {
   return useInfiniteQuery({
-    queryKey: ['posts', { type }],
+    queryKey: postsFeedQueryKey(type),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam, signal }) =>
       fetchPostsPage({

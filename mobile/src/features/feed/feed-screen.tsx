@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { type Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -11,12 +11,14 @@ import {
   type ListRenderItem,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { FeedPost } from '@/api/posts';
+import type { FeedPost, PostType } from '@/api/posts';
 import { useLikePostMutation } from '@/features/likes/like-mutation';
 import { colors, spacing } from '@/theme/tokens';
 import { usePostsFeed } from './feed-query';
+import { FeedTypeTabs, feedTypeLabel } from './feed-type-tabs';
 
 type FeedListViewProps = {
+  postType: PostType;
   posts: FeedPost[];
   isInitialLoading: boolean;
   isInitialError: boolean;
@@ -156,6 +158,7 @@ const FeedPostCard = memo(function FeedPostCard({
 });
 
 export function FeedListView({
+  postType,
   posts,
   isInitialLoading,
   isInitialError,
@@ -172,6 +175,8 @@ export function FeedListView({
   onOpenComments,
   likingPostId,
 }: FeedListViewProps) {
+  const feedLabel = feedTypeLabel(postType);
+  const feedLabelLower = feedLabel.toLowerCase();
   const renderItem = useCallback<ListRenderItem<FeedPost>>(
     ({ item }) => (
       <FeedPostCard
@@ -187,8 +192,8 @@ export function FeedListView({
   if (isInitialLoading) {
     return (
       <View style={styles.centerState}>
-        <ActivityIndicator accessibilityLabel="Loading property posts" color={colors.primary} />
-        <Text style={styles.stateTitle}>Loading property posts…</Text>
+        <ActivityIndicator accessibilityLabel={`Loading ${feedLabelLower} posts`} color={colors.primary} />
+        <Text style={styles.stateTitle}>Loading {feedLabelLower} posts…</Text>
       </View>
     );
   }
@@ -200,7 +205,7 @@ export function FeedListView({
         <Text style={styles.stateMessage}>{initialErrorMessage ?? 'The request failed.'}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Retry loading property posts"
+          accessibilityLabel={`Retry loading ${feedLabelLower} posts`}
           onPress={onRetry}
           style={({ pressed }) => [styles.retryButton, pressed && styles.buttonPressed]}
         >
@@ -220,19 +225,19 @@ export function FeedListView({
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       ListEmptyComponent={
         <View style={styles.centerState}>
-          <Text style={styles.stateTitle}>No property posts yet</Text>
+          <Text style={styles.stateTitle}>No {feedLabelLower} posts yet</Text>
           <Text style={styles.stateMessage}>The API returned an empty first page.</Text>
         </View>
       }
       ListFooterComponent={
         isFetchingNextPage ? (
           <View style={styles.paginationFooter}>
-            <ActivityIndicator accessibilityLabel="Loading more property posts" color={colors.primary} />
+            <ActivityIndicator accessibilityLabel={`Loading more ${feedLabelLower} posts`} color={colors.primary} />
           </View>
         ) : isNextPageError ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Retry loading more property posts"
+            accessibilityLabel={`Retry loading more ${feedLabelLower} posts`}
             onPress={onRetryLoadMore}
             style={({ pressed }) => [styles.paginationRetry, pressed && styles.buttonPressed]}
           >
@@ -257,7 +262,8 @@ export function FeedListView({
 
 export function FeedScreen() {
   const router = useRouter();
-  const postsQuery = usePostsFeed('PROPERTY');
+  const [activeType, setActiveType] = useState<PostType>('PROPERTY');
+  const postsQuery = usePostsFeed(activeType);
   const likeMutation = useLikePostMutation();
   const {
     isError: isLikeError,
@@ -286,6 +292,17 @@ export function FeedScreen() {
     },
     [router],
   );
+  const selectFeedType = useCallback(
+    (type: PostType) => {
+      if (type === activeType) {
+        return;
+      }
+
+      resetLike();
+      setActiveType(type);
+    },
+    [activeType, resetLike],
+  );
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       void fetchNextPage();
@@ -298,10 +315,12 @@ export function FeedScreen() {
       <View style={styles.header}>
         <View>
           <Text style={styles.brand}>Expert Listing</Text>
-          <Text style={styles.headerSubtitle}>API-backed Property feed</Text>
+          <Text style={styles.headerSubtitle}>API-backed mobile feed</Text>
         </View>
-        <Text style={styles.verticalSliceBadge}>Vertical slice</Text>
+        <Text style={styles.activeFeedBadge}>{feedTypeLabel(activeType)}</Text>
       </View>
+
+      <FeedTypeTabs activeType={activeType} onSelectType={selectFeedType} />
 
       {isLikeError ? (
         <Pressable
@@ -315,6 +334,8 @@ export function FeedScreen() {
       ) : null}
 
       <FeedListView
+        key={activeType}
+        postType={activeType}
         posts={posts}
         isInitialLoading={postsQuery.isPending}
         isInitialError={postsQuery.isError && posts.length === 0}
@@ -359,7 +380,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 12,
   },
-  verticalSliceBadge: {
+  activeFeedBadge: {
     color: colors.primary,
     borderColor: colors.primaryMuted,
     borderWidth: 1,

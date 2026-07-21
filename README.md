@@ -11,7 +11,7 @@ The project foundation, backend feed path, and mobile vertical slice are verifie
 - Prisma migration and deterministic seed complete successfully
 - Users, Posts, Comments, and Likes are modelled in PostgreSQL
 - `GET /api/posts` provides cursor pagination and server-side filtering
-- the default mobile route renders a paginated Property feed
+- the default mobile route exposes paginated Property, General, and Request feeds
 - `POST /api/posts/:id/like` safely creates a like without duplicates
 - the mobile feed applies optimistic like updates and rolls back on failure
 - `GET /api/posts/:id/comments` lists comments in stable chronological order
@@ -20,7 +20,7 @@ The project foundation, backend feed path, and mobile vertical slice are verifie
 - successful comment creation updates cached comments and the authoritative feed count
 - TypeScript, lint, and test checks pass
 
-The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, unlike behaviour, and filters remain later increments.
+The feed deliberately uses basic cards and media placeholders. Final Figma styling, real media rendering, unlike behaviour, and filters remain later increments.
 
 ## Stack
 
@@ -182,9 +182,11 @@ curl -sS -X POST \
 
 ## Mobile feed vertical slice
 
-The default mobile route displays `PROPERTY` posts from the API in five-item pages.
+The default mobile route exposes Property, General, and Request tabs. Each tab requests its matching API post type in five-item pages.
 
 - TanStack Query `useInfiniteQuery` follows the opaque cursor returned by the server.
+- Each feed type uses an independent TanStack Query cache, preventing posts and cursors from being mixed across tabs.
+- Changing type resets the visible list position while preserving already fetched server-state pages.
 - API responses are validated with Zod before entering the query cache.
 - `FlatList` supports initial loading, retry, pull-to-refresh, empty, next-page loading, and next-page retry states.
 - Cards expose the seeded author, listing, price, location, and engagement data while real media rendering remains a later increment.
@@ -257,4 +259,4 @@ npm run db:verify-seed
 npm run check
 ```
 
-Start the API and mobile app, confirm that the first Property page renders, then scroll to load the next cursor-linked page. Pull to refresh, like an unliked post, and confirm that the heart and count update immediately without creating duplicate likes on repeated requests. Open comments from a feed card, submit a valid comment, and confirm that the modal list and feed count update without refetching unrelated posts.
+Start the API and mobile app, confirm that Property loads first, then switch through General and Request and verify that each tab shows only its matching post type. Scroll to load the next cursor-linked page, switch back to a previously viewed tab, and confirm its cached data remains available. Pull to refresh, like an unliked post, and confirm that the heart and count update immediately without creating duplicate likes on repeated requests. Open comments from a feed card, submit a valid comment, and confirm that the modal list and feed count update without refetching unrelated posts.

@@ -66,3 +66,12 @@ This file records the main bootstrap choices that affect local development and l
 - Trim submissions in the UI, enforce the API's 500-character limit, preserve the draft on failure, and clear it only after success.
 - Append the created comment from the response and write the authoritative comment count into every cached posts query containing the post.
 - Use React Native keyboard avoidance and existing Expo-compatible primitives instead of adding a bottom-sheet or form dependency.
+
+## Feed type tabs
+
+- Expose all three assessment-required feed types: `PROPERTY`, `GENERAL`, and `REQUEST`.
+- Keep Property as the initial tab because the product and supplied design are property-focused.
+- Give each type an independent TanStack Query key so cached pages, cursors, and posts cannot mix across tabs.
+- Remount the list when the active type changes to reset its scroll position while preserving server-state cache entries.
+- Derive loading, error, empty, and pagination copy from the active feed type.
+- Keep final card variants and sidebar filters in later increments so tab behaviour remains independently verifiable.

@@ -34,6 +34,7 @@ const post: FeedPost = {
 };
 
 const defaultProps = {
+  postType: 'PROPERTY' as const,
   posts: [post],
   isInitialLoading: false,
   isInitialError: false,
