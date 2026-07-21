@@ -7,7 +7,6 @@ services:
     startCommand: npm run start -w @expert-listing/server
     healthCheckPath: /api/health/ready
     autoDeployTrigger: checksPass
-    maxShutdownDelaySeconds: 30
     envVars:
       - key: NODE_VERSION
         value: "22"
