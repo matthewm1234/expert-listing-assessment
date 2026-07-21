@@ -15,6 +15,8 @@ import type { LikesRepository } from './modules/likes/likes.types';
 import type { ReadinessDatabase } from './modules/health/health.types';
 import { createPostsRouter } from './modules/posts/posts.router';
 import type { PostsRepository } from './modules/posts/posts.types';
+import { createSidebarRouter } from './modules/sidebar/sidebar.router';
+import type { SidebarRepository } from './modules/sidebar/sidebar.types';
 
 export type AppDependencies = {
   env: AppEnv;
@@ -22,6 +24,7 @@ export type AppDependencies = {
   postsRepository: PostsRepository;
   likesRepository: LikesRepository;
   commentsRepository: CommentsRepository;
+  sidebarRepository: SidebarRepository;
 };
 
 export function createApp({
@@ -30,6 +33,7 @@ export function createApp({
   postsRepository,
   likesRepository,
   commentsRepository,
+  sidebarRepository,
 }: AppDependencies): Express {
   const app = express();
 
@@ -41,6 +45,7 @@ export function createApp({
   app.use(express.json({ limit: '64kb' }));
 
   app.use('/api/health', createHealthRouter(database));
+  app.use('/api/sidebar', createSidebarRouter(sidebarRepository));
   app.use('/api/posts', createPostsRouter(postsRepository, env));
   app.use('/api/posts', createLikesRouter(likesRepository, env));
   app.use('/api/posts', createCommentsRouter(commentsRepository, env));

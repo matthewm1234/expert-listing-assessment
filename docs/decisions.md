@@ -75,3 +75,13 @@ This file records the main bootstrap choices that affect local development and l
 - Remount the list when the active type changes to reset its scroll position while preserving server-state cache entries.
 - Derive loading, error, empty, and pagination copy from the active feed type.
 - Keep final card variants and sidebar filters in later increments so tab behaviour remains independently verifiable.
+
+
+## Sidebar discovery API
+
+- Expose one `GET /api/sidebar` endpoint so the mobile drawer does not assemble discovery data through several unrelated calls.
+- Rank Trending Locations and Top Communities in PostgreSQL by post count, limiting each section to five records.
+- Fetch only a bounded set of recent Request candidates, then rank them by authoritative likes plus comments with stable timestamp and ID tie-breakers.
+- Derive filter options from current post data, remove nulls and duplicates, and return alphabetically sorted values with listing statuses in a deliberate product order.
+- Keep the endpoint viewer-independent because its content is shared discovery data.
+- Keep this increment backend-only; the drawer, draft/applied filter state, and filtered feed queries remain the next independently verifiable mobile slice.

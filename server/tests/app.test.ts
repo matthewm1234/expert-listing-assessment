@@ -6,6 +6,7 @@ import type { CommentsRepository } from '../src/modules/comments/comments.types'
 import type { ReadinessDatabase } from '../src/modules/health/health.types';
 import type { LikesRepository } from '../src/modules/likes/likes.types';
 import type { PostsRepository } from '../src/modules/posts/posts.types';
+import type { SidebarRepository } from '../src/modules/sidebar/sidebar.types';
 
 const env: AppEnv = {
   NODE_ENV: 'test',
@@ -66,6 +67,16 @@ function createLikesRepositoryMock(): LikesRepository {
   };
 }
 
+
+const sidebarRepository: SidebarRepository = {
+  getSnapshot: vi.fn().mockResolvedValue({
+    trendingLocations: [],
+    topCommunities: [],
+    hotRequestCandidates: [],
+    filterRows: [],
+  }),
+};
+
 describe('API bootstrap', () => {
   it('returns liveness without querying the database', async () => {
     const database = createDatabaseMock();
@@ -75,6 +86,7 @@ describe('API bootstrap', () => {
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
       commentsRepository: createCommentsRepositoryMock(),
+      sidebarRepository,
     });
 
     const response = await request(app).get('/api/health/live');
@@ -93,6 +105,7 @@ describe('API bootstrap', () => {
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
       commentsRepository: createCommentsRepositoryMock(),
+      sidebarRepository,
     });
 
     const response = await request(app).get('/api/health/ready');
@@ -110,6 +123,7 @@ describe('API bootstrap', () => {
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
       commentsRepository: createCommentsRepositoryMock(),
+      sidebarRepository,
     });
 
     const response = await request(app).get('/api/health/ready');
@@ -128,6 +142,7 @@ describe('API bootstrap', () => {
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
       commentsRepository: createCommentsRepositoryMock(),
+      sidebarRepository,
     });
 
     const response = await request(app).get('/api/unknown');
@@ -144,6 +159,7 @@ describe('API bootstrap', () => {
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
       commentsRepository: createCommentsRepositoryMock(),
+      sidebarRepository,
     });
 
     const response = await request(app)

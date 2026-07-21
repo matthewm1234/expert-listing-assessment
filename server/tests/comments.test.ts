@@ -9,6 +9,7 @@ import type {
 import type { ReadinessDatabase } from '../src/modules/health/health.types';
 import type { LikesRepository } from '../src/modules/likes/likes.types';
 import type { PostsRepository } from '../src/modules/posts/posts.types';
+import type { SidebarRepository } from '../src/modules/sidebar/sidebar.types';
 
 const DEMO_USER_ID = '00000000-0000-4000-8000-000000000001';
 const POST_ID = '10000000-0000-4000-8000-000000000001';
@@ -67,6 +68,16 @@ function createCommentsRepositoryMock() {
   };
 }
 
+
+const sidebarRepository: SidebarRepository = {
+  getSnapshot: vi.fn().mockResolvedValue({
+    trendingLocations: [],
+    topCommunities: [],
+    hotRequestCandidates: [],
+    filterRows: [],
+  }),
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -80,6 +91,7 @@ describe('post comments API', () => {
       postsRepository,
       likesRepository,
       commentsRepository: repository,
+      sidebarRepository,
     });
 
     const response = await request(app).get(`/api/posts/${POST_ID}/comments?limit=25`);
@@ -104,6 +116,7 @@ describe('post comments API', () => {
       postsRepository,
       likesRepository,
       commentsRepository: repository,
+      sidebarRepository,
     });
 
     const response = await request(app)
@@ -135,6 +148,7 @@ describe('post comments API', () => {
       postsRepository,
       likesRepository,
       commentsRepository: repository,
+      sidebarRepository,
     });
 
     const invalidId = await request(app).get('/api/posts/not-a-uuid/comments');
@@ -169,6 +183,7 @@ describe('post comments API', () => {
       postsRepository,
       likesRepository,
       commentsRepository: repository,
+      sidebarRepository,
     });
 
     const getResponse = await request(app).get(`/api/posts/${POST_ID}/comments`);
@@ -190,6 +205,7 @@ describe('post comments API', () => {
       postsRepository,
       likesRepository,
       commentsRepository: repository,
+      sidebarRepository,
     });
 
     const response = await request(app)

@@ -7,6 +7,7 @@ import type { ReadinessDatabase } from '../src/modules/health/health.types';
 import type { LikesRepository } from '../src/modules/likes/likes.types';
 import { decodePostsCursor } from '../src/modules/posts/posts.cursor';
 import type { FeedPostRow, PostsRepository } from '../src/modules/posts/posts.types';
+import type { SidebarRepository } from '../src/modules/sidebar/sidebar.types';
 
 const DEMO_USER_ID = '00000000-0000-4000-8000-000000000001';
 
@@ -78,6 +79,16 @@ function createPostsRepositoryMock(rows: FeedPostRow[] = []) {
   return { repository, findPage };
 }
 
+
+const sidebarRepository: SidebarRepository = {
+  getSnapshot: vi.fn().mockResolvedValue({
+    trendingLocations: [],
+    topCommunities: [],
+    hotRequestCandidates: [],
+    filterRows: [],
+  }),
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -91,6 +102,7 @@ describe('GET /api/posts', () => {
       postsRepository: repository,
       likesRepository,
       commentsRepository,
+      sidebarRepository,
     });
 
     const response = await request(app)
@@ -132,6 +144,7 @@ describe('GET /api/posts', () => {
       postsRepository: repository,
       likesRepository,
       commentsRepository,
+      sidebarRepository,
     });
 
     const response = await request(app).get('/api/posts?limit=1');
@@ -154,6 +167,7 @@ describe('GET /api/posts', () => {
       postsRepository: repository,
       likesRepository,
       commentsRepository,
+      sidebarRepository,
     });
 
     const response = await request(app).get('/api/posts?type=GENERAL');
@@ -173,6 +187,7 @@ describe('GET /api/posts', () => {
       postsRepository: repository,
       likesRepository,
       commentsRepository,
+      sidebarRepository,
     });
 
     const invalidLimit = await request(app).get('/api/posts?limit=21');

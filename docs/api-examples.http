@@ -24,6 +24,11 @@ GET {{baseUrl}}/posts?type=PROPERTY&limit=5&cursor=<cursor>
 Accept: application/json
 x-user-id: 00000000-0000-4000-8000-000000000001
 
+
+### Sidebar discovery data and filter options
+GET {{baseUrl}}/sidebar
+Accept: application/json
+
 ### Like a post (idempotent)
 POST {{baseUrl}}/posts/10000000-0000-4000-8000-000000000001/like
 Accept: application/json

@@ -11,6 +11,7 @@ The project foundation, backend feed path, and mobile vertical slice are verifie
 - Prisma migration and deterministic seed complete successfully
 - Users, Posts, Comments, and Likes are modelled in PostgreSQL
 - `GET /api/posts` provides cursor pagination and server-side filtering
+- `GET /api/sidebar` returns ranked discovery sections and database-derived filter options
 - the default mobile route exposes paginated Property, General, and Request feeds
 - `POST /api/posts/:id/like` safely creates a like without duplicates
 - the mobile feed applies optimistic like updates and rolls back on failure
@@ -20,7 +21,7 @@ The project foundation, backend feed path, and mobile vertical slice are verifie
 - successful comment creation updates cached comments and the authoritative feed count
 - TypeScript, lint, and test checks pass
 
-The feed deliberately uses basic cards and media placeholders. Final Figma styling, real media rendering, unlike behaviour, and filters remain later increments.
+The feed deliberately uses basic cards and media placeholders. Final Figma styling, real media rendering, unlike behaviour, and the mobile sidebar/filter interface remain later increments.
 
 ## Stack
 
@@ -146,6 +147,25 @@ curl -sS \
 ```
 
 Example requests, including filtered and next-page calls, are available in [`docs/api-examples.http`](./docs/api-examples.http).
+
+## Sidebar API
+
+### `GET /api/sidebar`
+
+Returns the data required by the assessment sidebar in one purpose-built response:
+
+- up to five Trending Locations ranked by post count
+- up to five Hot Requests ranked by likes plus comments
+- up to five Top Communities ranked by post count
+- sorted location, community, listing-status, and property-type filter options derived from PostgreSQL
+
+The endpoint does not require authentication or a viewer header. Hot Requests are selected from a bounded set of recent Request posts and include a short summary, location, community, and engagement count.
+
+```bash
+curl -sS 'http://localhost:4000/api/sidebar'
+```
+
+The mobile drawer and applying these options to `GET /api/posts` are intentionally implemented in the next independent increment.
 
 ### `POST /api/posts/:id/like`
 
