@@ -9,6 +9,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://expert_listing:expert_listing@localhost:5433/expert_listing?schema=public
+      DIRECT_URL: postgresql://expert_listing:expert_listing@localhost:5433/expert_listing?schema=public
 
     steps:
       - name: Check out repository
@@ -25,3 +28,9 @@ jobs:
 
       - name: Run type checks, lint, and tests
         run: npm run check
+
+      - name: Verify production API build
+        run: npm run build
+
+      - name: Validate release smoke script syntax
+        run: node --check scripts/smoke-api.mjs

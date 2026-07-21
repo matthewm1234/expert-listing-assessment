@@ -6,6 +6,8 @@ services:
     buildCommand: npm ci && npm run build -w @expert-listing/server
     startCommand: npm run start -w @expert-listing/server
     healthCheckPath: /api/health/ready
+    autoDeployTrigger: checksPass
+    maxShutdownDelaySeconds: 30
     envVars:
       - key: NODE_VERSION
         value: "22"
@@ -13,3 +15,15 @@ services:
         value: production
       - key: PORT
         value: "10000"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: DEMO_USER_ID
+        value: 00000000-0000-4000-8000-000000000001
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: LOG_LEVEL
+        value: info

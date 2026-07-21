@@ -125,3 +125,14 @@ This file records the main bootstrap choices that affect local development and l
 - Keep share, save, and overflow controls visible for design fidelity but disabled and clearly described as outside the assessment scope.
 - Derive relative time from the API timestamp and keep status colors semantic: green for rent, blue for sale, and amber for requests.
 - Preserve the required like and comment behavior exactly; visual polish must not trigger whole-feed refetches or alter optimistic cache semantics.
+
+## Release readiness and reviewer handoff
+
+- Stop feature expansion after the required feed, likes, comments, tabs, sidebar filters, media, and visual card hierarchy pass locally.
+- Treat deployment, reproducible setup, reviewer guidance, and backup evidence as the final assessment increment rather than adding unrequested real-time infrastructure.
+- Use Render's database-backed readiness path for deploy health checks and require linked CI checks to pass before automatic deployment.
+- Prompt for database and public-origin values through Render Blueprint `sync: false` fields instead of committing credentials.
+- Use EAS environment groups for the public mobile API URL and demo user ID; no database or server secret is embedded in the app.
+- Provide an Android internal-distribution APK because it gives the reviewer an installable URL without requiring Play Store publication.
+- Keep the hosted smoke test read-only by default. Enable mutation mode deliberately because it adds one comment to the hosted demo database.
+- Freeze advanced Socket.IO/replay work. The README documents how it would be added without presenting it as completed scope.

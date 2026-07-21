@@ -25,7 +25,9 @@
     "db:deploy": "npm run db:deploy -w @expert-listing/server",
     "db:seed": "npm run db:seed -w @expert-listing/server",
     "db:verify-seed": "npm run db:verify-seed -w @expert-listing/server",
-    "db:studio": "npm run db:studio -w @expert-listing/server"
+    "db:studio": "npm run db:studio -w @expert-listing/server",
+    "release:check": "npm run check && npm run build && node --check scripts/smoke-api.mjs",
+    "smoke:api": "node scripts/smoke-api.mjs"
   },
   "overrides": {
     "react": "19.1.0",
