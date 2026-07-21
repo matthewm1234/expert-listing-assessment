@@ -2,6 +2,7 @@ import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
 import type { AppEnv } from '../src/config/env';
+import type { CommentsRepository } from '../src/modules/comments/comments.types';
 import type { ReadinessDatabase } from '../src/modules/health/health.types';
 import type { LikesRepository } from '../src/modules/likes/likes.types';
 import type { PostsRepository } from '../src/modules/posts/posts.types';
@@ -28,6 +29,30 @@ function createPostsRepositoryMock(): PostsRepository {
   return { findPage: vi.fn(() => Promise.resolve([])) };
 }
 
+
+function createCommentsRepositoryMock(): CommentsRepository {
+  return {
+    listForPost: vi.fn(() => Promise.resolve({ status: 'found' as const, comments: [] })),
+    createForPost: vi.fn(() =>
+      Promise.resolve({
+        status: 'created' as const,
+        comment: {
+          id: '20000000-0000-4000-8000-000000000001',
+          body: 'A comment.',
+          createdAt: new Date('2026-07-20T22:00:00.000Z'),
+          author: {
+            id: '00000000-0000-4000-8000-000000000001',
+            displayName: 'Matthew Monday',
+            username: 'matthew.monday',
+            avatarUrl: null,
+          },
+        },
+        commentCount: 1,
+      }),
+    ),
+  };
+}
+
 function createLikesRepositoryMock(): LikesRepository {
   return {
     likePost: vi.fn(() =>
@@ -49,6 +74,7 @@ describe('API bootstrap', () => {
       database,
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
+      commentsRepository: createCommentsRepositoryMock(),
     });
 
     const response = await request(app).get('/api/health/live');
@@ -66,6 +92,7 @@ describe('API bootstrap', () => {
       database,
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
+      commentsRepository: createCommentsRepositoryMock(),
     });
 
     const response = await request(app).get('/api/health/ready');
@@ -82,6 +109,7 @@ describe('API bootstrap', () => {
       database,
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
+      commentsRepository: createCommentsRepositoryMock(),
     });
 
     const response = await request(app).get('/api/health/ready');
@@ -99,6 +127,7 @@ describe('API bootstrap', () => {
       database: createDatabaseMock(),
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
+      commentsRepository: createCommentsRepositoryMock(),
     });
 
     const response = await request(app).get('/api/unknown');
@@ -114,6 +143,7 @@ describe('API bootstrap', () => {
       database: createDatabaseMock(),
       postsRepository: createPostsRepositoryMock(),
       likesRepository: createLikesRepositoryMock(),
+      commentsRepository: createCommentsRepositoryMock(),
     });
 
     const response = await request(app)

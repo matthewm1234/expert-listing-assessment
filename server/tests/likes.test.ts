@@ -2,6 +2,7 @@ import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
 import type { AppEnv } from '../src/config/env';
+import type { CommentsRepository } from '../src/modules/comments/comments.types';
 import type { ReadinessDatabase } from '../src/modules/health/health.types';
 import type { LikesRepository } from '../src/modules/likes/likes.types';
 import type { PostsRepository } from '../src/modules/posts/posts.types';
@@ -25,6 +26,12 @@ const database = {
   $queryRawUnsafe: vi.fn(() => Promise.resolve([{ result: 1 }])),
 } as unknown as ReadinessDatabase;
 
+
+const commentsRepository: CommentsRepository = {
+  listForPost: vi.fn().mockResolvedValue({ status: 'found', comments: [] }),
+  createForPost: vi.fn().mockResolvedValue({ status: 'post-not-found' }),
+};
+
 const postsRepository: PostsRepository = {
   findPage: vi.fn().mockResolvedValue([]),
 };
@@ -46,7 +53,13 @@ beforeEach(() => {
 describe('POST /api/posts/:id/like', () => {
   it('returns the authoritative idempotent like state', async () => {
     const { repository, likePost } = createLikesRepositoryMock();
-    const app = createApp({ env, database, postsRepository, likesRepository: repository });
+    const app = createApp({
+      env,
+      database,
+      postsRepository,
+      likesRepository: repository,
+      commentsRepository,
+    });
 
     const first = await request(app).post(`/api/posts/${POST_ID}/like`);
     const second = await request(app).post(`/api/posts/${POST_ID}/like`);
@@ -60,7 +73,13 @@ describe('POST /api/posts/:id/like', () => {
 
   it('validates the post ID before repository access', async () => {
     const { repository, likePost } = createLikesRepositoryMock();
-    const app = createApp({ env, database, postsRepository, likesRepository: repository });
+    const app = createApp({
+      env,
+      database,
+      postsRepository,
+      likesRepository: repository,
+      commentsRepository,
+    });
 
     const response = await request(app).post('/api/posts/not-a-uuid/like');
 
@@ -76,6 +95,7 @@ describe('POST /api/posts/:id/like', () => {
       database,
       postsRepository,
       likesRepository: { likePost },
+      commentsRepository,
     });
 
     const response = await request(app).post(`/api/posts/${POST_ID}/like`);

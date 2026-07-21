@@ -7,6 +7,8 @@ import { errorHandler } from './middleware/error-handler';
 import { notFound } from './middleware/not-found';
 import { requestContext } from './middleware/request-context';
 import { requestLogger } from './middleware/request-logger';
+import { createCommentsRouter } from './modules/comments/comments.router';
+import type { CommentsRepository } from './modules/comments/comments.types';
 import { createHealthRouter } from './modules/health/health.router';
 import { createLikesRouter } from './modules/likes/likes.router';
 import type { LikesRepository } from './modules/likes/likes.types';
@@ -19,9 +21,16 @@ export type AppDependencies = {
   database: ReadinessDatabase;
   postsRepository: PostsRepository;
   likesRepository: LikesRepository;
+  commentsRepository: CommentsRepository;
 };
 
-export function createApp({ env, database, postsRepository, likesRepository }: AppDependencies): Express {
+export function createApp({
+  env,
+  database,
+  postsRepository,
+  likesRepository,
+  commentsRepository,
+}: AppDependencies): Express {
   const app = express();
 
   app.disable('x-powered-by');
@@ -34,6 +43,7 @@ export function createApp({ env, database, postsRepository, likesRepository }: A
   app.use('/api/health', createHealthRouter(database));
   app.use('/api/posts', createPostsRouter(postsRepository, env));
   app.use('/api/posts', createLikesRouter(likesRepository, env));
+  app.use('/api/posts', createCommentsRouter(commentsRepository, env));
 
   app.use(notFound);
   app.use(errorHandler);

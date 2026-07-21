@@ -14,9 +14,11 @@ The project foundation, backend feed path, and first mobile interaction are veri
 - the default mobile route renders a paginated Property feed
 - `POST /api/posts/:id/like` safely creates a like without duplicates
 - the mobile feed applies optimistic like updates and rolls back on failure
+- `GET /api/posts/:id/comments` lists comments in stable chronological order
+- `POST /api/posts/:id/comments` creates validated comments with an authoritative count
 - TypeScript, lint, and test checks pass
 
-The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, comments, unlike behaviour, and filters remain later increments.
+The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, the mobile comments UI, unlike behaviour, and filters remain later increments.
 
 ## Stack
 
@@ -155,6 +157,27 @@ curl -sS -X POST \
 
 The response returns the authoritative liked state and like count.
 
+### `GET /api/posts/:id/comments`
+
+Returns comments in stable `createdAt ASC, id ASC` order. The optional `limit` accepts values from 1 to 100 and defaults to 50. A missing post returns `404`; an existing post without comments returns an empty list.
+
+```bash
+curl -sS \
+  'http://localhost:4000/api/posts/10000000-0000-4000-8000-000000000001/comments?limit=50'
+```
+
+### `POST /api/posts/:id/comments`
+
+Creates a comment for the `x-user-id` header, or the configured demo user when the header is omitted. The body is trimmed and must contain between 1 and 500 characters. The response includes the created comment and the authoritative comment count.
+
+```bash
+curl -sS -X POST \
+  -H 'content-type: application/json' \
+  -H 'x-user-id: 00000000-0000-4000-8000-000000000001' \
+  -d '{"body":"Is inspection still available?"}' \
+  'http://localhost:4000/api/posts/10000000-0000-4000-8000-000000000001/comments'
+```
+
 ## Mobile feed vertical slice
 
 The default mobile route displays `PROPERTY` posts from the API in five-item pages.
@@ -166,6 +189,7 @@ The default mobile route displays `PROPERTY` posts from the API in five-item pag
 - Liking an unliked post updates every cached feed containing that post immediately, then reconciles with the API response.
 - Failed like requests restore the previous cache values and show a dismissible error.
 - The bootstrap health screen remains available at `/diagnostic`.
+- Comments are API-only in this increment; the modal and composer remain a separate mobile slice.
 
 ## Feed data foundation
 

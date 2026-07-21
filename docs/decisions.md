@@ -49,3 +49,12 @@ This file records the main bootstrap choices that affect local development and l
 - Apply optimistic updates to every cached posts query containing the affected post.
 - Replace the optimistic count with the server response on success and restore all captured cache snapshots on failure.
 - Keep unlike behaviour outside this increment; an already-liked post remains selected and cannot create a duplicate like.
+
+## Comments API
+
+- Return comments in stable chronological order using `createdAt ASC, id ASC`.
+- Distinguish a missing post from an existing post with no comments.
+- Bound comment reads to 1–100 records, with 50 as the assessment-scale default; pagination is deferred until needed.
+- Trim and validate comment bodies to 1–500 characters and use the configured demo user when `x-user-id` is omitted.
+- Check post and user existence, create the comment, and read the authoritative count within one transaction.
+- Keep this increment backend-only; the mobile modal, composer, and cache updates remain a separate independently verifiable slice.

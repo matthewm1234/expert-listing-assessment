@@ -1,4 +1,5 @@
 import { createApp } from './app';
+import { createPrismaCommentsRepository } from './modules/comments/comments.repository';
 import { createPrismaLikesRepository } from './modules/likes/likes.repository';
 import { createPrismaPostsRepository } from './modules/posts/posts.repository';
 import type { PrismaPostsClient } from './modules/posts/posts.types';
@@ -9,7 +10,14 @@ function start(): void {
   const env = parseEnv();
   const postsRepository = createPrismaPostsRepository(prisma as unknown as PrismaPostsClient);
   const likesRepository = createPrismaLikesRepository(prisma);
-  const app = createApp({ env, database: prisma, postsRepository, likesRepository });
+  const commentsRepository = createPrismaCommentsRepository(prisma);
+  const app = createApp({
+    env,
+    database: prisma,
+    postsRepository,
+    likesRepository,
+    commentsRepository,
+  });
 
   const server = app.listen(env.PORT, '0.0.0.0', () => {
     console.log(
