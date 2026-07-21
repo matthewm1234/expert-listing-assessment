@@ -298,3 +298,11 @@ npm run check
 ```
 
 Start the API and mobile app, confirm that Property loads first, then switch through General and Request and verify that each tab shows only its matching post type. Scroll to load the next cursor-linked page, switch back to a previously viewed tab, and confirm its cached data remains available. Pull to refresh, like an unliked post, and confirm that the heart and count update immediately without creating duplicate likes on repeated requests. Open comments from a feed card, submit a valid comment, and confirm that the modal list and feed count update without refetching unrelated posts.
+
+## Feed-card visual system
+
+- Property, General, and Request records now use one typed post-card component with deliberate per-type presentation.
+- Author identity, role, post type, and relative time follow the hierarchy in the supplied feed reference.
+- Property cards align location and listing status, expose compact property facts and price, and preserve the API-defined image ratio.
+- The engagement row uses consistent heart, comment, share, and bookmark affordances; only the assessment-required like and comment actions are enabled.
+- General posts remain compact and text-led, while Request posts use a distinct request badge and budget label.

@@ -116,3 +116,12 @@ This file records the main bootstrap choices that affect local development and l
 - Use `expo-image` with memory/disk caching, a short transition, `recyclingKey`, and dimensions supplied by the API to avoid feed-card layout jumps.
 - Reuse one avatar component for story, post, and comment contexts, retaining a deterministic initial fallback when an image is missing or fails.
 - Cycle four feed-sized property assets through the deterministic Property records instead of committing twelve duplicate files.
+
+## Feed-card visual polish
+
+- Extract the post card from the feed screen so Property, General, and Request presentation can evolve without coupling it to pagination state.
+- Align post content beneath the author copy, matching the supplied reference while preserving a compact author avatar column.
+- Use the existing Expo vector-icon dependency for recognizable engagement and metadata affordances instead of text glyph approximations.
+- Keep share, save, and overflow controls visible for design fidelity but disabled and clearly described as outside the assessment scope.
+- Derive relative time from the API timestamp and keep status colors semantic: green for rent, blue for sale, and amber for requests.
+- Preserve the required like and comment behavior exactly; visual polish must not trigger whole-feed refetches or alter optimistic cache semantics.

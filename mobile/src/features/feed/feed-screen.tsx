@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { type Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { FeedFilters, FeedPost, PostType } from '@/api/posts';
-import { AvatarImage } from '@/components/avatar-image';
 import type { SidebarHotRequest } from '@/api/sidebar';
 import { useLikePostMutation } from '@/features/likes/like-mutation';
 import { BottomNavigation } from '@/features/navigation/bottom-navigation';
@@ -26,7 +25,7 @@ import {
 import { SidebarDrawer } from '@/features/sidebar/sidebar-drawer';
 import { colors, spacing } from '@/theme/tokens';
 import { FeedHeader } from './feed-header';
-import { PostMedia } from './post-media';
+import { FeedPostCard } from './feed-post-card';
 import { usePostsFeed } from './feed-query';
 import { FeedTypeTabs, feedTypeLabel } from './feed-type-tabs';
 
@@ -50,127 +49,6 @@ type FeedListViewProps = {
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
 };
-
-function formatPrice(post: FeedPost): string | null {
-  if (post.priceAmount === null || post.currency === null) {
-    return null;
-  }
-
-  return new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: post.currency,
-    maximumFractionDigits: 0,
-  }).format(post.priceAmount);
-}
-
-function formatListingStatus(status: FeedPost['listingStatus']): string | null {
-  if (status === 'FOR_RENT') {
-    return 'For Rent';
-  }
-
-  if (status === 'FOR_SALE') {
-    return 'For Sale';
-  }
-
-  if (status === 'REQUESTED') {
-    return 'Requested';
-  }
-
-  return null;
-}
-
-const FeedPostCard = memo(function FeedPostCard({
-  post,
-  isLikePending,
-  onLike,
-  onOpenComments,
-}: {
-  post: FeedPost;
-  isLikePending: boolean;
-  onLike: (post: FeedPost) => void;
-  onOpenComments: (postId: string) => void;
-}) {
-  const price = formatPrice(post);
-  const listingStatus = formatListingStatus(post.listingStatus);
-
-  return (
-    <View style={styles.card} testID={`feed-post-${post.id}`}>
-      <View style={styles.authorRow}>
-        <View style={styles.authorAvatar}>
-          <AvatarImage
-            name={post.author.displayName}
-            size={40}
-            testID={`post-author-avatar-${post.id}`}
-            uri={post.author.avatarUrl}
-          />
-        </View>
-        <View style={styles.authorCopy}>
-          <Text style={styles.authorName}>{post.author.displayName}</Text>
-          <Text style={styles.metadata}>
-            {post.author.roleLabel ?? post.author.username} · {post.type}
-          </Text>
-        </View>
-      </View>
-
-      <Text style={styles.body}>{post.body}</Text>
-
-      {post.location ? <Text style={styles.location}>⌖ {post.location}</Text> : null}
-
-      <View style={styles.detailRow}>
-        {listingStatus ? <Text style={styles.badge}>{listingStatus}</Text> : null}
-        {post.propertyType ? <Text style={styles.metadata}>{post.propertyType}</Text> : null}
-        {price ? <Text style={styles.price}>{price}</Text> : null}
-      </View>
-
-      {post.image ? (
-        <PostMedia image={post.image} authorName={post.author.displayName} />
-      ) : null}
-
-      <View style={styles.engagementRow}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            post.viewerHasLiked
-              ? `Liked ${post.author.displayName}'s post`
-              : `Like ${post.author.displayName}'s post`
-          }
-          accessibilityState={{
-            selected: post.viewerHasLiked,
-            disabled: post.viewerHasLiked || isLikePending,
-          }}
-          disabled={post.viewerHasLiked || isLikePending}
-          onPress={() => onLike(post)}
-          style={({ pressed }) => [
-            styles.likeButton,
-            post.viewerHasLiked && styles.likeButtonSelected,
-            pressed && styles.buttonPressed,
-          ]}
-        >
-          {isLikePending ? (
-            <ActivityIndicator
-              accessibilityLabel="Liking post"
-              color={colors.primary}
-              size="small"
-            />
-          ) : (
-            <Text style={[styles.likeText, post.viewerHasLiked && styles.likeTextSelected]}>
-              {post.viewerHasLiked ? '♥' : '♡'} {post.likeCount}
-            </Text>
-          )}
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`View ${post.commentCount} comments on ${post.author.displayName}'s post`}
-          onPress={() => onOpenComments(post.id)}
-          style={({ pressed }) => [styles.commentButton, pressed && styles.buttonPressed]}
-        >
-          <Text style={styles.metadata}>○ {post.commentCount}</Text>
-        </Pressable>
-        <Text style={styles.metadata}>{post.viewerHasLiked ? 'Liked by you' : 'Not liked'}</Text>
-      </View>
-    </View>
-  );
-});
 
 export function FeedListView({
   postType,
@@ -487,93 +365,6 @@ const styles = StyleSheet.create({
   },
   emptyList: {
     flexGrow: 1,
-  },
-  card: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  authorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  authorAvatar: {
-    marginRight: spacing.sm,
-  },
-  authorCopy: {
-    flex: 1,
-  },
-  authorName: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  metadata: {
-    color: colors.textMuted,
-    fontSize: 12,
-  },
-  body: {
-    marginTop: spacing.md,
-    color: colors.text,
-    fontSize: 15,
-    lineHeight: 21,
-  },
-  location: {
-    marginTop: spacing.md,
-    color: colors.textMuted,
-    fontSize: 13,
-  },
-  detailRow: {
-    marginTop: spacing.sm,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  badge: {
-    color: colors.primary,
-    backgroundColor: colors.primaryMuted,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: 12,
-    fontSize: 12,
-  },
-  price: {
-    color: colors.text,
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  engagementRow: {
-    marginTop: spacing.md,
-    flexDirection: 'row',
-    gap: spacing.md,
-    alignItems: 'center',
-  },
-  likeButton: {
-    minWidth: 44,
-    minHeight: 36,
-    paddingHorizontal: spacing.sm,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  commentButton: {
-    minWidth: 44,
-    minHeight: 36,
-    paddingHorizontal: spacing.sm,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  likeButtonSelected: {
-    backgroundColor: colors.primaryMuted,
-  },
-  likeText: {
-    color: colors.textMuted,
-    fontSize: 14,
-  },
-  likeTextSelected: {
-    color: colors.primary,
-    fontWeight: '700',
   },
   likeError: {
     marginHorizontal: spacing.md,

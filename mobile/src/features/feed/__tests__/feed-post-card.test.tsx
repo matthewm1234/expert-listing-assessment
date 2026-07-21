@@ -1,0 +1,134 @@
+import { fireEvent, render } from '@testing-library/react-native';
+import type { FeedPost } from '@/api/posts';
+import { FeedPostCard, formatRelativePostTime } from '../feed-post-card';
+
+const propertyPost: FeedPost = {
+  id: '10000000-0000-4000-8000-000000000001',
+  type: 'PROPERTY',
+  body: 'Newly serviced 3-bedroom apartment with steady power.',
+  location: 'Lekki Phase 1, Lagos',
+  community: 'Lekki Property Circle',
+  listingStatus: 'FOR_RENT',
+  propertyType: 'Apartment',
+  priceAmount: 3500000,
+  currency: 'NGN',
+  bedrooms: 3,
+  bathrooms: 3,
+  image: {
+    url: 'http://localhost:4000/images/properties/property-modern-house.webp',
+    width: 960,
+    height: 720,
+    placeholder: null,
+  },
+  author: {
+    id: '00000000-0000-4000-8000-000000000003',
+    displayName: 'Boyd From',
+    username: 'boyd.from',
+    avatarUrl: 'http://localhost:4000/images/avatars/boyd.webp',
+    roleLabel: 'Developer',
+  },
+  likeCount: 8,
+  commentCount: 2,
+  viewerHasLiked: false,
+  createdAt: '2026-07-20T21:00:00.000Z',
+};
+
+const defaultProps = {
+  post: propertyPost,
+  isLikePending: false,
+  onLike: jest.fn(),
+  onOpenComments: jest.fn(),
+};
+
+describe('FeedPostCard', () => {
+  it('renders the Figma-aligned property card hierarchy', async () => {
+    const view = await render(<FeedPostCard {...defaultProps} />);
+
+    expect(view.getByText('Boyd From')).toBeTruthy();
+    expect(view.getByText('Developer')).toBeTruthy();
+    expect(view.getByText('Property', { exact: false })).toBeTruthy();
+    expect(view.getByText('Lekki Phase 1, Lagos')).toBeTruthy();
+    expect(view.getByText('For Rent')).toBeTruthy();
+    expect(view.getByText('Apartment')).toBeTruthy();
+    expect(view.getByText('3 bed')).toBeTruthy();
+    expect(view.getByText('3 bath')).toBeTruthy();
+    expect(view.getByLabelText('Property image posted by Boyd From')).toBeTruthy();
+
+    await view.unmount();
+  });
+
+  it('keeps like and comment actions interactive', async () => {
+    const onLike = jest.fn();
+    const onOpenComments = jest.fn();
+    const view = await render(
+      <FeedPostCard
+        {...defaultProps}
+        onLike={onLike}
+        onOpenComments={onOpenComments}
+      />,
+    );
+
+    await fireEvent.press(view.getByRole('button', { name: /like boyd from's post/i }));
+    await fireEvent.press(
+      view.getByRole('button', { name: /view 2 comments on boyd from's post/i }),
+    );
+
+    expect(onLike).toHaveBeenCalledWith(propertyPost);
+    expect(onOpenComments).toHaveBeenCalledWith(propertyPost.id);
+
+    await view.unmount();
+  });
+
+  it('uses a compact text-only treatment for General posts', async () => {
+    const generalPost: FeedPost = {
+      ...propertyPost,
+      id: '20000000-0000-4000-8000-000000000001',
+      type: 'GENERAL',
+      listingStatus: null,
+      propertyType: null,
+      priceAmount: null,
+      currency: null,
+      bedrooms: null,
+      bathrooms: null,
+      image: null,
+      community: 'Lagos Property Community',
+    };
+    const view = await render(<FeedPostCard {...defaultProps} post={generalPost} />);
+
+    expect(view.getByText('General', { exact: false })).toBeTruthy();
+    expect(view.getByText('Lagos Property Community')).toBeTruthy();
+    expect(view.queryByText('For Rent')).toBeNull();
+    expect(view.queryByLabelText(/property image posted/i)).toBeNull();
+
+    await view.unmount();
+  });
+
+  it('labels Request posts and their budget clearly', async () => {
+    const requestPost: FeedPost = {
+      ...propertyPost,
+      id: '30000000-0000-4000-8000-000000000001',
+      type: 'REQUEST',
+      listingStatus: 'REQUESTED',
+      image: null,
+    };
+    const view = await render(<FeedPostCard {...defaultProps} post={requestPost} />);
+
+    expect(view.getAllByText('Request').length).toBeGreaterThanOrEqual(1);
+    expect(view.getByText(/Budget/)).toBeTruthy();
+
+    await view.unmount();
+  });
+});
+
+describe('formatRelativePostTime', () => {
+  const now = Date.parse('2026-07-20T22:00:00.000Z');
+
+  it.each([
+    ['2026-07-20T21:59:30.000Z', 'Just now'],
+    ['2026-07-20T21:45:00.000Z', '15m'],
+    ['2026-07-20T20:00:00.000Z', '2h'],
+    ['2026-07-18T22:00:00.000Z', '2d'],
+  ])('formats %s as %s', (createdAt, expected) => {
+    expect(formatRelativePostTime(createdAt, now)).toBe(expected);
+  });
+});

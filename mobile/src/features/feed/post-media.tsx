@@ -53,12 +53,10 @@ export function PostMedia({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: spacing.md,
+    marginTop: 10,
     width: '100%',
     overflow: 'hidden',
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderRadius: 10,
     backgroundColor: colors.surface,
   },
   fallback: {

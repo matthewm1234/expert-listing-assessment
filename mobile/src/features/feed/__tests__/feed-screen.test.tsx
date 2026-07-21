@@ -56,7 +56,7 @@ describe('FeedListView', () => {
 
     expect(view.getByText('Boyd From')).toBeTruthy();
     expect(view.getByText(/Newly serviced 3-bedroom apartment/)).toBeTruthy();
-    expect(view.getByText('⌖ Lekki Phase 1, Lagos')).toBeTruthy();
+    expect(view.getByText('Lekki Phase 1, Lagos')).toBeTruthy();
     expect(view.getByText('For Rent')).toBeTruthy();
     expect(view.getByLabelText('Boyd From profile photo')).toBeTruthy();
     expect(view.getByLabelText('Property image posted by Boyd From')).toBeTruthy();
