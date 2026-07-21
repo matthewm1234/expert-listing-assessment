@@ -58,3 +58,11 @@ This file records the main bootstrap choices that affect local development and l
 - Trim and validate comment bodies to 1–500 characters and use the configured demo user when `x-user-id` is omitted.
 - Check post and user existence, create the comment, and read the authoritative count within one transaction.
 - Keep this increment backend-only; the mobile modal, composer, and cache updates remain a separate independently verifiable slice.
+
+## Mobile comments flow
+
+- Use each feed card's comment count as the entry point to an Expo Router modal for that post.
+- Cache comments independently by post ID and preserve the server's chronological ordering.
+- Trim submissions in the UI, enforce the API's 500-character limit, preserve the draft on failure, and clear it only after success.
+- Append the created comment from the response and write the authoritative comment count into every cached posts query containing the post.
+- Use React Native keyboard avoidance and existing Expo-compatible primitives instead of adding a bottom-sheet or form dependency.

@@ -1,4 +1,5 @@
 import { memo, useCallback, useMemo } from 'react';
+import { type Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   ActivityIndicator,
@@ -29,6 +30,7 @@ type FeedListViewProps = {
   onLoadMore: () => void;
   onRetryLoadMore: () => void;
   onLikePost: (post: FeedPost) => void;
+  onOpenComments: (postId: string) => void;
   likingPostId?: string;
 };
 
@@ -64,10 +66,12 @@ const FeedPostCard = memo(function FeedPostCard({
   post,
   isLikePending,
   onLike,
+  onOpenComments,
 }: {
   post: FeedPost;
   isLikePending: boolean;
   onLike: (post: FeedPost) => void;
+  onOpenComments: (postId: string) => void;
 }) {
   const price = formatPrice(post);
   const listingStatus = formatListingStatus(post.listingStatus);
@@ -137,7 +141,14 @@ const FeedPostCard = memo(function FeedPostCard({
             </Text>
           )}
         </Pressable>
-        <Text style={styles.metadata}>○ {post.commentCount}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`View ${post.commentCount} comments on ${post.author.displayName}'s post`}
+          onPress={() => onOpenComments(post.id)}
+          style={({ pressed }) => [styles.commentButton, pressed && styles.buttonPressed]}
+        >
+          <Text style={styles.metadata}>○ {post.commentCount}</Text>
+        </Pressable>
         <Text style={styles.metadata}>{post.viewerHasLiked ? 'Liked by you' : 'Not liked'}</Text>
       </View>
     </View>
@@ -158,6 +169,7 @@ export function FeedListView({
   onLoadMore,
   onRetryLoadMore,
   onLikePost,
+  onOpenComments,
   likingPostId,
 }: FeedListViewProps) {
   const renderItem = useCallback<ListRenderItem<FeedPost>>(
@@ -166,9 +178,10 @@ export function FeedListView({
         post={item}
         isLikePending={likingPostId === item.id}
         onLike={onLikePost}
+        onOpenComments={onOpenComments}
       />
     ),
-    [likingPostId, onLikePost],
+    [likingPostId, onLikePost, onOpenComments],
   );
 
   if (isInitialLoading) {
@@ -243,6 +256,7 @@ export function FeedListView({
 }
 
 export function FeedScreen() {
+  const router = useRouter();
   const postsQuery = usePostsFeed('PROPERTY');
   const likeMutation = useLikePostMutation();
   const {
@@ -265,6 +279,12 @@ export function FeedScreen() {
       }
     },
     [isLikePending, mutateLike],
+  );
+  const openComments = useCallback(
+    (postId: string) => {
+      router.push(`/comments/${postId}` as Href);
+    },
+    [router],
   );
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -308,6 +328,7 @@ export function FeedScreen() {
         onLoadMore={loadMore}
         onRetryLoadMore={() => void postsQuery.fetchNextPage()}
         onLikePost={likePost}
+        onOpenComments={openComments}
         likingPostId={isLikePending ? likingPostId : undefined}
       />
     </SafeAreaView>
@@ -440,6 +461,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   likeButton: {
+    minWidth: 44,
+    minHeight: 36,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  commentButton: {
     minWidth: 44,
     minHeight: 36,
     paddingHorizontal: spacing.sm,

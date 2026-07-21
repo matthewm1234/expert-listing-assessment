@@ -46,6 +46,7 @@ const defaultProps = {
   onLoadMore: jest.fn(),
   onRetryLoadMore: jest.fn(),
   onLikePost: jest.fn(),
+  onOpenComments: jest.fn(),
 };
 
 describe('FeedListView', () => {
@@ -68,6 +69,20 @@ describe('FeedListView', () => {
 
     await fireEvent.press(view.getByRole('button', { name: /like boyd from's post/i }));
     expect(onLikePost).toHaveBeenCalledWith(post);
+
+    await view.unmount();
+  });
+
+  it('opens the comments flow for a post', async () => {
+    const onOpenComments = jest.fn();
+    const view = await render(
+      <FeedListView {...defaultProps} onOpenComments={onOpenComments} />,
+    );
+
+    await fireEvent.press(
+      view.getByRole('button', { name: /view 2 comments on boyd from's post/i }),
+    );
+    expect(onOpenComments).toHaveBeenCalledWith(post.id);
 
     await view.unmount();
   });

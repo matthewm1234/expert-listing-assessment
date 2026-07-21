@@ -30,7 +30,14 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0F1113' } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0F1113' } }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="diagnostic" />
+        <Stack.Screen
+          name="comments/[postId]"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+      </Stack>
     </QueryClientProvider>
   );
 }

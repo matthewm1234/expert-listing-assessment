@@ -4,7 +4,7 @@ A full-stack mobile assessment built with Expo, React Native, Express, Prisma, a
 
 ## Current status
 
-The project foundation, backend feed path, and first mobile interaction are verified locally:
+The project foundation, backend feed path, and mobile vertical slice are verified locally:
 
 - Expo mobile app and Express API run from one npm workspace
 - PostgreSQL runs through Docker Compose
@@ -16,9 +16,11 @@ The project foundation, backend feed path, and first mobile interaction are veri
 - the mobile feed applies optimistic like updates and rolls back on failure
 - `GET /api/posts/:id/comments` lists comments in stable chronological order
 - `POST /api/posts/:id/comments` creates validated comments with an authoritative count
+- the mobile feed opens a keyboard-safe comments modal for viewing and adding comments
+- successful comment creation updates cached comments and the authoritative feed count
 - TypeScript, lint, and test checks pass
 
-The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, the mobile comments UI, unlike behaviour, and filters remain later increments.
+The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, unlike behaviour, and filters remain later increments.
 
 ## Stack
 
@@ -188,8 +190,11 @@ The default mobile route displays `PROPERTY` posts from the API in five-item pag
 - Cards expose the seeded author, listing, price, location, and engagement data while real media rendering remains a later increment.
 - Liking an unliked post updates every cached feed containing that post immediately, then reconciles with the API response.
 - Failed like requests restore the previous cache values and show a dismissible error.
+- Comment counts open an Expo Router modal with a chronological comments list.
+- The composer trims and validates drafts up to 500 characters, preserves failed submissions, and clears only after success.
+- Successful submissions append the returned comment and update the authoritative count in every cached feed containing the post.
+- Keyboard avoidance keeps the composer usable while typing.
 - The bootstrap health screen remains available at `/diagnostic`.
-- Comments are API-only in this increment; the modal and composer remain a separate mobile slice.
 
 ## Feed data foundation
 
@@ -252,4 +257,4 @@ npm run db:verify-seed
 npm run check
 ```
 
-Start the API and mobile app, confirm that the first Property page renders, then scroll to load the next cursor-linked page. Pull to refresh, like an unliked post, and confirm that the heart and count update immediately without creating duplicate likes on repeated requests.
+Start the API and mobile app, confirm that the first Property page renders, then scroll to load the next cursor-linked page. Pull to refresh, like an unliked post, and confirm that the heart and count update immediately without creating duplicate likes on repeated requests. Open comments from a feed card, submit a valid comment, and confirm that the modal list and feed count update without refetching unrelated posts.
