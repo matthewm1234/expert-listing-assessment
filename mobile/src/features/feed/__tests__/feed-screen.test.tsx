@@ -45,6 +45,7 @@ const defaultProps = {
   onRefresh: jest.fn(),
   onLoadMore: jest.fn(),
   onRetryLoadMore: jest.fn(),
+  onLikePost: jest.fn(),
 };
 
 describe('FeedListView', () => {
@@ -59,6 +60,17 @@ describe('FeedListView', () => {
     await view.unmount();
   });
 
+
+
+  it('requests a like for an unliked post', async () => {
+    const onLikePost = jest.fn();
+    const view = await render(<FeedListView {...defaultProps} onLikePost={onLikePost} />);
+
+    await fireEvent.press(view.getByRole('button', { name: /like boyd from's post/i }));
+    expect(onLikePost).toHaveBeenCalledWith(post);
+
+    await view.unmount();
+  });
 
   it('requests the next cursor page when the list reaches its threshold', async () => {
     const onLoadMore = jest.fn();

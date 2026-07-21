@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
 import type { AppEnv } from '../src/config/env';
 import type { ReadinessDatabase } from '../src/modules/health/health.types';
+import type { LikesRepository } from '../src/modules/likes/likes.types';
 import type { PostsRepository } from '../src/modules/posts/posts.types';
 
 const env: AppEnv = {
@@ -27,10 +28,28 @@ function createPostsRepositoryMock(): PostsRepository {
   return { findPage: vi.fn(() => Promise.resolve([])) };
 }
 
+function createLikesRepositoryMock(): LikesRepository {
+  return {
+    likePost: vi.fn(() =>
+      Promise.resolve({
+        status: 'liked' as const,
+        postId: '10000000-0000-4000-8000-000000000001',
+        liked: true as const,
+        likeCount: 1,
+      }),
+    ),
+  };
+}
+
 describe('API bootstrap', () => {
   it('returns liveness without querying the database', async () => {
     const database = createDatabaseMock();
-    const app = createApp({ env, database, postsRepository: createPostsRepositoryMock() });
+    const app = createApp({
+      env,
+      database,
+      postsRepository: createPostsRepositoryMock(),
+      likesRepository: createLikesRepositoryMock(),
+    });
 
     const response = await request(app).get('/api/health/live');
 
@@ -42,7 +61,12 @@ describe('API bootstrap', () => {
 
   it('returns readiness when the database responds', async () => {
     const database = createDatabaseMock();
-    const app = createApp({ env, database, postsRepository: createPostsRepositoryMock() });
+    const app = createApp({
+      env,
+      database,
+      postsRepository: createPostsRepositoryMock(),
+      likesRepository: createLikesRepositoryMock(),
+    });
 
     const response = await request(app).get('/api/health/ready');
 
@@ -53,7 +77,12 @@ describe('API bootstrap', () => {
 
   it('returns a recoverable readiness error when the database is unavailable', async () => {
     const database = createDatabaseMock(() => Promise.reject(new Error('connection refused')));
-    const app = createApp({ env, database, postsRepository: createPostsRepositoryMock() });
+    const app = createApp({
+      env,
+      database,
+      postsRepository: createPostsRepositoryMock(),
+      likesRepository: createLikesRepositoryMock(),
+    });
 
     const response = await request(app).get('/api/health/ready');
 
@@ -69,6 +98,7 @@ describe('API bootstrap', () => {
       env,
       database: createDatabaseMock(),
       postsRepository: createPostsRepositoryMock(),
+      likesRepository: createLikesRepositoryMock(),
     });
 
     const response = await request(app).get('/api/unknown');
@@ -83,6 +113,7 @@ describe('API bootstrap', () => {
       env,
       database: createDatabaseMock(),
       postsRepository: createPostsRepositoryMock(),
+      likesRepository: createLikesRepositoryMock(),
     });
 
     const response = await request(app)

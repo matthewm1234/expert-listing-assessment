@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { FeedPost } from '@/api/posts';
+import { useLikePostMutation } from '@/features/likes/like-mutation';
 import { colors, spacing } from '@/theme/tokens';
 import { usePostsFeed } from './feed-query';
 
@@ -27,6 +28,8 @@ type FeedListViewProps = {
   onRefresh: () => void;
   onLoadMore: () => void;
   onRetryLoadMore: () => void;
+  onLikePost: (post: FeedPost) => void;
+  likingPostId?: string;
 };
 
 function formatPrice(post: FeedPost): string | null {
@@ -57,7 +60,15 @@ function formatListingStatus(status: FeedPost['listingStatus']): string | null {
   return null;
 }
 
-const FeedPostCard = memo(function FeedPostCard({ post }: { post: FeedPost }) {
+const FeedPostCard = memo(function FeedPostCard({
+  post,
+  isLikePending,
+  onLike,
+}: {
+  post: FeedPost;
+  isLikePending: boolean;
+  onLike: (post: FeedPost) => void;
+}) {
   const price = formatPrice(post);
   const listingStatus = formatListingStatus(post.listingStatus);
 
@@ -95,7 +106,37 @@ const FeedPostCard = memo(function FeedPostCard({ post }: { post: FeedPost }) {
       ) : null}
 
       <View style={styles.engagementRow}>
-        <Text style={styles.metadata}>♡ {post.likeCount}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            post.viewerHasLiked
+              ? `Liked ${post.author.displayName}'s post`
+              : `Like ${post.author.displayName}'s post`
+          }
+          accessibilityState={{
+            selected: post.viewerHasLiked,
+            disabled: post.viewerHasLiked || isLikePending,
+          }}
+          disabled={post.viewerHasLiked || isLikePending}
+          onPress={() => onLike(post)}
+          style={({ pressed }) => [
+            styles.likeButton,
+            post.viewerHasLiked && styles.likeButtonSelected,
+            pressed && styles.buttonPressed,
+          ]}
+        >
+          {isLikePending ? (
+            <ActivityIndicator
+              accessibilityLabel="Liking post"
+              color={colors.primary}
+              size="small"
+            />
+          ) : (
+            <Text style={[styles.likeText, post.viewerHasLiked && styles.likeTextSelected]}>
+              {post.viewerHasLiked ? '♥' : '♡'} {post.likeCount}
+            </Text>
+          )}
+        </Pressable>
         <Text style={styles.metadata}>○ {post.commentCount}</Text>
         <Text style={styles.metadata}>{post.viewerHasLiked ? 'Liked by you' : 'Not liked'}</Text>
       </View>
@@ -116,10 +157,18 @@ export function FeedListView({
   onRefresh,
   onLoadMore,
   onRetryLoadMore,
+  onLikePost,
+  likingPostId,
 }: FeedListViewProps) {
   const renderItem = useCallback<ListRenderItem<FeedPost>>(
-    ({ item }) => <FeedPostCard post={item} />,
-    [],
+    ({ item }) => (
+      <FeedPostCard
+        post={item}
+        isLikePending={likingPostId === item.id}
+        onLike={onLikePost}
+      />
+    ),
+    [likingPostId, onLikePost],
   );
 
   if (isInitialLoading) {
@@ -195,12 +244,28 @@ export function FeedListView({
 
 export function FeedScreen() {
   const postsQuery = usePostsFeed('PROPERTY');
+  const likeMutation = useLikePostMutation();
+  const {
+    isError: isLikeError,
+    isPending: isLikePending,
+    mutate: mutateLike,
+    reset: resetLike,
+    variables: likingPostId,
+  } = likeMutation;
   const posts = useMemo(
     () => postsQuery.data?.pages.flatMap((page) => page.items) ?? [],
     [postsQuery.data],
   );
 
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = postsQuery;
+  const likePost = useCallback(
+    (post: FeedPost) => {
+      if (!post.viewerHasLiked && !isLikePending) {
+        mutateLike(post.id);
+      }
+    },
+    [isLikePending, mutateLike],
+  );
   const loadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       void fetchNextPage();
@@ -218,6 +283,17 @@ export function FeedScreen() {
         <Text style={styles.verticalSliceBadge}>Vertical slice</Text>
       </View>
 
+      {isLikeError ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss like error"
+          onPress={resetLike}
+          style={styles.likeError}
+        >
+          <Text style={styles.likeErrorText}>Could not like the post. Tap to dismiss.</Text>
+        </Pressable>
+      ) : null}
+
       <FeedListView
         posts={posts}
         isInitialLoading={postsQuery.isPending}
@@ -231,6 +307,8 @@ export function FeedScreen() {
         onRefresh={() => void postsQuery.refetch()}
         onLoadMore={loadMore}
         onRetryLoadMore={() => void postsQuery.fetchNextPage()}
+        onLikePost={likePost}
+        likingPostId={isLikePending ? likingPostId : undefined}
       />
     </SafeAreaView>
   );
@@ -359,6 +437,39 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     flexDirection: 'row',
     gap: spacing.md,
+    alignItems: 'center',
+  },
+  likeButton: {
+    minWidth: 44,
+    minHeight: 36,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  likeButtonSelected: {
+    backgroundColor: colors.primaryMuted,
+  },
+  likeText: {
+    color: colors.textMuted,
+    fontSize: 14,
+  },
+  likeTextSelected: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  likeError: {
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    borderRadius: 8,
+    backgroundColor: '#3A1F22',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  likeErrorText: {
+    color: colors.danger,
+    fontSize: 13,
+    textAlign: 'center',
   },
   separator: {
     height: StyleSheet.hairlineWidth,

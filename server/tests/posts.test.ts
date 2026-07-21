@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
 import type { AppEnv } from '../src/config/env';
 import type { ReadinessDatabase } from '../src/modules/health/health.types';
+import type { LikesRepository } from '../src/modules/likes/likes.types';
 import { decodePostsCursor } from '../src/modules/posts/posts.cursor';
 import type { FeedPostRow, PostsRepository } from '../src/modules/posts/posts.types';
 
@@ -23,6 +24,15 @@ const env: AppEnv = {
 const database = {
   $queryRawUnsafe: vi.fn(() => Promise.resolve([{ result: 1 }])),
 } as unknown as ReadinessDatabase;
+
+const likesRepository: LikesRepository = {
+  likePost: vi.fn().mockResolvedValue({
+    status: 'liked',
+    postId: '10000000-0000-4000-8000-000000000001',
+    liked: true,
+    likeCount: 1,
+  }),
+};
 
 function makePost(overrides: Partial<FeedPostRow> = {}): FeedPostRow {
   return {
@@ -68,7 +78,7 @@ beforeEach(() => {
 describe('GET /api/posts', () => {
   it('returns a mapped feed page with counts and viewer-like state', async () => {
     const { repository, findPage } = createPostsRepositoryMock([makePost()]);
-    const app = createApp({ env, database, postsRepository: repository });
+    const app = createApp({ env, database, postsRepository: repository, likesRepository });
 
     const response = await request(app)
       .get('/api/posts?type=PROPERTY&limit=10')
@@ -103,7 +113,7 @@ describe('GET /api/posts', () => {
       likes: [],
     });
     const { repository } = createPostsRepositoryMock([first, second]);
-    const app = createApp({ env, database, postsRepository: repository });
+    const app = createApp({ env, database, postsRepository: repository, likesRepository });
 
     const response = await request(app).get('/api/posts?limit=1');
 
@@ -119,7 +129,7 @@ describe('GET /api/posts', () => {
 
   it('uses the configured demo user when x-user-id is omitted', async () => {
     const { repository, findPage } = createPostsRepositoryMock([]);
-    const app = createApp({ env, database, postsRepository: repository });
+    const app = createApp({ env, database, postsRepository: repository, likesRepository });
 
     const response = await request(app).get('/api/posts?type=GENERAL');
 
@@ -132,7 +142,7 @@ describe('GET /api/posts', () => {
 
   it('validates query parameters and the viewer header before repository access', async () => {
     const { repository, findPage } = createPostsRepositoryMock([]);
-    const app = createApp({ env, database, postsRepository: repository });
+    const app = createApp({ env, database, postsRepository: repository, likesRepository });
 
     const invalidLimit = await request(app).get('/api/posts?limit=21');
     const invalidUser = await request(app).get('/api/posts').set('x-user-id', 'not-a-uuid');

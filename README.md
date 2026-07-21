@@ -4,7 +4,7 @@ A full-stack mobile assessment built with Expo, React Native, Express, Prisma, a
 
 ## Current status
 
-The project foundation and backend feed path are verified locally. This increment adds the first API-backed mobile feed vertical slice:
+The project foundation, backend feed path, and first mobile interaction are verified locally:
 
 - Expo mobile app and Express API run from one npm workspace
 - PostgreSQL runs through Docker Compose
@@ -12,9 +12,11 @@ The project foundation and backend feed path are verified locally. This incremen
 - Users, Posts, Comments, and Likes are modelled in PostgreSQL
 - `GET /api/posts` provides cursor pagination and server-side filtering
 - the default mobile route renders a paginated Property feed
+- `POST /api/posts/:id/like` safely creates a like without duplicates
+- the mobile feed applies optimistic like updates and rolls back on failure
 - TypeScript, lint, and test checks pass
 
-The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, and interactions remain later increments.
+The feed deliberately uses basic cards and media placeholders. Final Figma styling, tabs, real media rendering, comments, unlike behaviour, and filters remain later increments.
 
 ## Stack
 
@@ -141,6 +143,18 @@ curl -sS \
 
 Example requests, including filtered and next-page calls, are available in [`docs/api-examples.http`](./docs/api-examples.http).
 
+### `POST /api/posts/:id/like`
+
+Creates a like for the user identified by `x-user-id`, or the configured demo user when the header is omitted. The operation is idempotent, so repeated requests do not create duplicate likes.
+
+```bash
+curl -sS -X POST \
+  -H 'x-user-id: 00000000-0000-4000-8000-000000000001' \
+  'http://localhost:4000/api/posts/10000000-0000-4000-8000-000000000001/like'
+```
+
+The response returns the authoritative liked state and like count.
+
 ## Mobile feed vertical slice
 
 The default mobile route displays `PROPERTY` posts from the API in five-item pages.
@@ -149,6 +163,8 @@ The default mobile route displays `PROPERTY` posts from the API in five-item pag
 - API responses are validated with Zod before entering the query cache.
 - `FlatList` supports initial loading, retry, pull-to-refresh, empty, next-page loading, and next-page retry states.
 - Cards expose the seeded author, listing, price, location, and engagement data while real media rendering remains a later increment.
+- Liking an unliked post updates every cached feed containing that post immediately, then reconciles with the API response.
+- Failed like requests restore the previous cache values and show a dismissible error.
 - The bootstrap health screen remains available at `/diagnostic`.
 
 ## Feed data foundation
@@ -200,7 +216,7 @@ The following were verified on macOS with an Android emulator:
 - Local secrets remain in untracked `.env` files.
 - The current user is deterministic and hardcoded for the assessment; authentication is outside the current scope.
 
-## Verify the mobile feed vertical slice
+## Verify the mobile feed and like flow
 
 Run the complete automated gate:
 
@@ -212,4 +228,4 @@ npm run db:verify-seed
 npm run check
 ```
 
-Start the API and mobile app, confirm that the first Property page renders, then scroll to load the next cursor-linked page. Pull to refresh and confirm that the feed remains usable.
+Start the API and mobile app, confirm that the first Property page renders, then scroll to load the next cursor-linked page. Pull to refresh, like an unliked post, and confirm that the heart and count update immediately without creating duplicate likes on repeated requests.
