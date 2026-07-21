@@ -1,13 +1,7 @@
 import { AppError } from '../../lib/app-error';
-import type { LikePostDto, LikesRepository } from './likes.types';
+import type { LikesRepository, PostLikeDto, PostLikeResult } from './likes.types';
 
-export async function likePost(
-  repository: LikesRepository,
-  postId: string,
-  userId: string,
-): Promise<LikePostDto> {
-  const result = await repository.likePost({ postId, userId });
-
+function mapPostLikeResult(result: PostLikeResult): PostLikeDto {
   if (result.status === 'post-not-found') {
     throw new AppError(404, 'POST_NOT_FOUND', 'The requested post does not exist.');
   }
@@ -21,4 +15,20 @@ export async function likePost(
     liked: result.liked,
     likeCount: result.likeCount,
   };
+}
+
+export async function likePost(
+  repository: LikesRepository,
+  postId: string,
+  userId: string,
+): Promise<PostLikeDto> {
+  return mapPostLikeResult(await repository.likePost({ postId, userId }));
+}
+
+export async function unlikePost(
+  repository: LikesRepository,
+  postId: string,
+  userId: string,
+): Promise<PostLikeDto> {
+  return mapPostLikeResult(await repository.unlikePost({ postId, userId }));
 }

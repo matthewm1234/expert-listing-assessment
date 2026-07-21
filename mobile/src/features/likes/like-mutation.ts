@@ -4,12 +4,17 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import { likePost } from '@/api/likes';
+import { likePost, unlikePost } from '@/api/likes';
 import type { PostsPage } from '@/api/posts';
 
 type LikeState = {
   liked: boolean;
   likeCount?: number;
+};
+
+export type PostLikeMutationInput = {
+  postId: string;
+  liked: boolean;
 };
 
 type LikeMutationContext = {
@@ -58,13 +63,14 @@ export function updatePostLikeState(
   return changed ? { ...data, pages } : data;
 }
 
-export function useLikePostMutation() {
+export function usePostLikeMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ['like-post'],
-    mutationFn: (postId: string) => likePost(postId),
-    async onMutate(postId): Promise<LikeMutationContext> {
+    mutationKey: ['set-post-like'],
+    mutationFn: ({ postId, liked }: PostLikeMutationInput) =>
+      liked ? likePost(postId) : unlikePost(postId),
+    async onMutate({ postId, liked }): Promise<LikeMutationContext> {
       await queryClient.cancelQueries({ queryKey: ['posts'] });
 
       const snapshots = queryClient.getQueriesData<InfiniteData<PostsPage>>({
@@ -73,12 +79,12 @@ export function useLikePostMutation() {
 
       queryClient.setQueriesData<InfiniteData<PostsPage>>(
         { queryKey: ['posts'] },
-        (data) => updatePostLikeState(data, postId, { liked: true }),
+        (data) => updatePostLikeState(data, postId, { liked }),
       );
 
       return { snapshots };
     },
-    onError(_error, _postId, context) {
+    onError(_error, _input, context) {
       context?.snapshots.forEach(([queryKey, data]) => {
         queryClient.setQueryData(queryKey, data);
       });

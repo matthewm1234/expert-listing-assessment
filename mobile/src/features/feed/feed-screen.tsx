@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { FeedFilters, FeedPost, PostType } from '@/api/posts';
 import type { SidebarHotRequest } from '@/api/sidebar';
-import { useLikePostMutation } from '@/features/likes/like-mutation';
+import { usePostLikeMutation } from '@/features/likes/like-mutation';
 import { BottomNavigation } from '@/features/navigation/bottom-navigation';
 import {
   activeFeedFilterCount,
@@ -43,9 +43,9 @@ type FeedListViewProps = {
   onRefresh: () => void;
   onLoadMore: () => void;
   onRetryLoadMore: () => void;
-  onLikePost: (post: FeedPost) => void;
+  onToggleLike: (post: FeedPost) => void;
   onOpenComments: (postId: string) => void;
-  likingPostId?: string;
+  updatingLikePostId?: string;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
 };
@@ -64,9 +64,9 @@ export function FeedListView({
   onRefresh,
   onLoadMore,
   onRetryLoadMore,
-  onLikePost,
+  onToggleLike,
   onOpenComments,
-  likingPostId,
+  updatingLikePostId,
   hasActiveFilters = false,
   onClearFilters,
 }: FeedListViewProps) {
@@ -76,12 +76,12 @@ export function FeedListView({
     ({ item }) => (
       <FeedPostCard
         post={item}
-        isLikePending={likingPostId === item.id}
-        onLike={onLikePost}
+        isLikePending={updatingLikePostId === item.id}
+        onToggleLike={onToggleLike}
         onOpenComments={onOpenComments}
       />
     ),
-    [likingPostId, onLikePost, onOpenComments],
+    [onOpenComments, onToggleLike, updatingLikePostId],
   );
 
   if (isInitialLoading) {
@@ -179,13 +179,13 @@ export function FeedScreen() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [appliedFilters, setAppliedFilters] = useState<FeedFilters>(EMPTY_FEED_FILTERS);
   const postsQuery = usePostsFeed(activeType, appliedFilters);
-  const likeMutation = useLikePostMutation();
+  const likeMutation = usePostLikeMutation();
   const {
     isError: isLikeError,
     isPending: isLikePending,
     mutate: mutateLike,
     reset: resetLike,
-    variables: likingPostId,
+    variables: postLikeInput,
   } = likeMutation;
   const posts = useMemo(
     () => postsQuery.data?.pages.flatMap((page) => page.items) ?? [],
@@ -195,10 +195,10 @@ export function FeedScreen() {
   const feedListKey = `${activeType}:${serializeFeedFilters(appliedFilters)}`;
 
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = postsQuery;
-  const likePost = useCallback(
+  const togglePostLike = useCallback(
     (post: FeedPost) => {
-      if (!post.viewerHasLiked && !isLikePending) {
-        mutateLike(post.id);
+      if (!isLikePending) {
+        mutateLike({ postId: post.id, liked: !post.viewerHasLiked });
       }
     },
     [isLikePending, mutateLike],
@@ -280,11 +280,11 @@ export function FeedScreen() {
       {isLikeError ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Dismiss like error"
+          accessibilityLabel="Dismiss like update error"
           onPress={resetLike}
           style={styles.likeError}
         >
-          <Text style={styles.likeErrorText}>Could not like the post. Tap to dismiss.</Text>
+          <Text style={styles.likeErrorText}>Could not update the like. Tap to dismiss.</Text>
         </Pressable>
       ) : null}
 
@@ -303,9 +303,9 @@ export function FeedScreen() {
         onRefresh={() => void postsQuery.refetch()}
         onLoadMore={loadMore}
         onRetryLoadMore={() => void postsQuery.fetchNextPage()}
-        onLikePost={likePost}
+        onToggleLike={togglePostLike}
         onOpenComments={openComments}
-        likingPostId={isLikePending ? likingPostId : undefined}
+        updatingLikePostId={isLikePending ? postLikeInput?.postId : undefined}
         hasActiveFilters={activeFilterCount > 0}
         onClearFilters={clearFilters}
       />

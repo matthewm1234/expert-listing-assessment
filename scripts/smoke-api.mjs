@@ -190,6 +190,7 @@ async function main() {
 
   if (options.mutations) {
     const beforeLikeCount = firstPost.likeCount;
+    const initiallyLiked = firstPost.viewerHasLiked;
     const firstLike = await requestJson(`${options.baseUrl}/posts/${firstPost.id}/like`, {
       method: 'POST',
       headers,
@@ -204,6 +205,31 @@ async function main() {
       repeatedLike.data?.likeCount === firstLike.data?.likeCount,
       'Repeated like request changed the count and is not idempotent.',
     );
+
+    const firstUnlike = await requestJson(`${options.baseUrl}/posts/${firstPost.id}/like`, {
+      method: 'DELETE',
+      headers,
+    });
+    const repeatedUnlike = await requestJson(`${options.baseUrl}/posts/${firstPost.id}/like`, {
+      method: 'DELETE',
+      headers,
+    });
+
+    assert(firstUnlike.data?.liked === false, 'Unlike endpoint did not return liked=false.');
+    assert(
+      repeatedUnlike.data?.likeCount === firstUnlike.data?.likeCount,
+      'Repeated unlike request changed the count and is not idempotent.',
+    );
+
+    let restoredLikeCount = firstUnlike.data.likeCount;
+    if (initiallyLiked) {
+      const restoredLike = await requestJson(`${options.baseUrl}/posts/${firstPost.id}/like`, {
+        method: 'POST',
+        headers,
+      });
+      assert(restoredLike.data?.liked === true, 'The original liked state was not restored.');
+      restoredLikeCount = restoredLike.data.likeCount;
+    }
 
     const commentBody = `Hosted release smoke test ${new Date().toISOString()}`;
     const createdComment = await requestJson(
@@ -234,9 +260,13 @@ async function main() {
     );
 
     mutationSummary = {
+      initiallyLiked,
       beforeLikeCount,
       afterLikeCount: firstLike.data.likeCount,
       repeatedLikeCount: repeatedLike.data.likeCount,
+      afterUnlikeCount: firstUnlike.data.likeCount,
+      repeatedUnlikeCount: repeatedUnlike.data.likeCount,
+      restoredLikeCount,
       createdCommentId: createdComment.data.comment.id,
       commentCount: createdComment.data.commentCount,
     };

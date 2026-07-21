@@ -6,8 +6,8 @@
 - [ ] General feed loads from the hosted API.
 - [ ] Request feed loads from the hosted API.
 - [ ] Cursor pagination loads the next page without duplicates.
-- [ ] Like responds immediately and survives refresh.
-- [ ] Repeated like requests do not create duplicate likes.
+- [ ] Like and unlike both respond immediately and survive refresh.
+- [ ] Repeated like or unlike requests do not create incorrect counts.
 - [ ] Existing comments load.
 - [ ] A new comment can be added.
 - [ ] The feed comment count updates without a whole-feed refetch.

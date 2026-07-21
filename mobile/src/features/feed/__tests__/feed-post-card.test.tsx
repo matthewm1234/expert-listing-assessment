@@ -37,7 +37,7 @@ const propertyPost: FeedPost = {
 const defaultProps = {
   post: propertyPost,
   isLikePending: false,
-  onLike: jest.fn(),
+  onToggleLike: jest.fn(),
   onOpenComments: jest.fn(),
 };
 
@@ -81,12 +81,12 @@ describe('FeedPostCard', () => {
   });
 
   it('keeps like and comment actions interactive', async () => {
-    const onLike = jest.fn();
+    const onToggleLike = jest.fn();
     const onOpenComments = jest.fn();
     const view = await render(
       <FeedPostCard
         {...defaultProps}
-        onLike={onLike}
+        onToggleLike={onToggleLike}
         onOpenComments={onOpenComments}
       />,
     );
@@ -96,8 +96,33 @@ describe('FeedPostCard', () => {
       view.getByRole('button', { name: /view 2 comments on boyd from's post/i }),
     );
 
-    expect(onLike).toHaveBeenCalledWith(propertyPost);
+    expect(onToggleLike).toHaveBeenCalledWith(propertyPost);
     expect(onOpenComments).toHaveBeenCalledWith(propertyPost.id);
+
+    await view.unmount();
+  });
+
+  it('allows a liked post to be unliked', async () => {
+    const likedPost = { ...propertyPost, viewerHasLiked: true, likeCount: 9 };
+    const onToggleLike = jest.fn();
+    const view = await render(
+      <FeedPostCard
+        {...defaultProps}
+        post={likedPost}
+        onToggleLike={onToggleLike}
+      />,
+    );
+
+    const unlikeButton = view.getByRole('button', {
+      name: /unlike boyd from's post/i,
+    });
+
+    expect(unlikeButton.props.accessibilityState).toMatchObject({
+      selected: true,
+      disabled: false,
+    });
+    await fireEvent.press(unlikeButton);
+    expect(onToggleLike).toHaveBeenCalledWith(likedPost);
 
     await view.unmount();
   });

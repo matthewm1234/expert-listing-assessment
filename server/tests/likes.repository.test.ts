@@ -18,6 +18,7 @@ function createClient(options: { postExists?: boolean; userExists?: boolean; lik
     },
     like: {
       upsert: vi.fn().mockResolvedValue({ postId: POST_ID }),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
       count: vi.fn().mockResolvedValue(options.likeCount ?? 9),
     },
   };
@@ -39,7 +40,7 @@ describe('Prisma likes repository', () => {
     const repository = createPrismaLikesRepository(client);
 
     await expect(repository.likePost({ postId: POST_ID, userId: USER_ID })).resolves.toEqual({
-      status: 'liked',
+      status: 'updated',
       postId: POST_ID,
       liked: true,
       likeCount: 9,
@@ -51,6 +52,25 @@ describe('Prisma likes repository', () => {
       update: {},
       select: { postId: true },
     });
+    expect(transaction.like.deleteMany).not.toHaveBeenCalled();
+    expect(transaction.like.count).toHaveBeenCalledWith({ where: { postId: POST_ID } });
+  });
+
+  it('deletes the viewer like idempotently and returns the authoritative count', async () => {
+    const { client, transaction } = createClient({ likeCount: 8 });
+    const repository = createPrismaLikesRepository(client);
+
+    await expect(repository.unlikePost({ postId: POST_ID, userId: USER_ID })).resolves.toEqual({
+      status: 'updated',
+      postId: POST_ID,
+      liked: false,
+      likeCount: 8,
+    });
+
+    expect(transaction.like.deleteMany).toHaveBeenCalledWith({
+      where: { postId: POST_ID, userId: USER_ID },
+    });
+    expect(transaction.like.upsert).not.toHaveBeenCalled();
     expect(transaction.like.count).toHaveBeenCalledWith({ where: { postId: POST_ID } });
   });
 
@@ -62,5 +82,6 @@ describe('Prisma likes repository', () => {
       status: 'post-not-found',
     });
     expect(transaction.like.upsert).not.toHaveBeenCalled();
+    expect(transaction.like.deleteMany).not.toHaveBeenCalled();
   });
 });

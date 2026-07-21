@@ -25,7 +25,7 @@ For the deployment sequence, see [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md). A
 - pull-to-refresh, loading, retry, empty, and pagination states
 - property, general, and request card variants based on the supplied design
 - cached property images and profile avatars with fixed dimensions
-- optimistic likes with rollback and authoritative server reconciliation
+- optimistic like/unlike toggles with rollback and authoritative server reconciliation
 - comments modal with existing comments and a keyboard-safe composer
 - right-side sidebar containing:
   - Trending Locations
@@ -153,6 +153,7 @@ Base path:
 | `GET` | `/health/ready` | API and PostgreSQL readiness |
 | `GET` | `/posts` | Cursor-paginated and filtered feed |
 | `POST` | `/posts/:id/like` | Idempotently like a post |
+| `DELETE` | `/posts/:id/like` | Idempotently unlike a post |
 | `GET` | `/posts/:id/comments` | Fetch comments |
 | `POST` | `/posts/:id/comments` | Add a validated comment |
 | `GET` | `/sidebar` | Discovery sections and filter options |
@@ -173,9 +174,9 @@ Supported query parameters:
 
 The optional `x-user-id` header controls `viewerHasLiked`. When it is absent, the configured demo user is used.
 
-### `POST /api/posts/:id/like`
+### Like and unlike
 
-The endpoint is idempotent. Repeating the request for the same user and post does not create another row or inflate the count.
+`POST /api/posts/:id/like` idempotently creates the viewer like. `DELETE /api/posts/:id/like` idempotently removes it. Repeating either request does not inflate or reduce the count more than once.
 
 ### Comments
 

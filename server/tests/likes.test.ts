@@ -27,7 +27,6 @@ const database = {
   $queryRawUnsafe: vi.fn(() => Promise.resolve([{ result: 1 }])),
 } as unknown as ReadinessDatabase;
 
-
 const commentsRepository: CommentsRepository = {
   listForPost: vi.fn().mockResolvedValue({ status: 'found', comments: [] }),
   createForPost: vi.fn().mockResolvedValue({ status: 'post-not-found' }),
@@ -39,14 +38,24 @@ const postsRepository: PostsRepository = {
 
 function createLikesRepositoryMock() {
   const likePost = vi.fn().mockResolvedValue({
-    status: 'liked' as const,
+    status: 'updated' as const,
     postId: POST_ID,
-    liked: true as const,
+    liked: true,
     likeCount: 24,
   });
-  return { repository: { likePost } as LikesRepository, likePost };
-}
+  const unlikePost = vi.fn().mockResolvedValue({
+    status: 'updated' as const,
+    postId: POST_ID,
+    liked: false,
+    likeCount: 23,
+  });
 
+  return {
+    repository: { likePost, unlikePost } as LikesRepository,
+    likePost,
+    unlikePost,
+  };
+}
 
 const sidebarRepository: SidebarRepository = {
   getSnapshot: vi.fn().mockResolvedValue({
@@ -61,8 +70,8 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('POST /api/posts/:id/like', () => {
-  it('returns the authoritative idempotent like state', async () => {
+describe('post like routes', () => {
+  it('returns the authoritative idempotent liked state', async () => {
     const { repository, likePost } = createLikesRepositoryMock();
     const app = createApp({
       env,
@@ -83,8 +92,8 @@ describe('POST /api/posts/:id/like', () => {
     expect(likePost).toHaveBeenNthCalledWith(2, { postId: POST_ID, userId: DEMO_USER_ID });
   });
 
-  it('validates the post ID before repository access', async () => {
-    const { repository, likePost } = createLikesRepositoryMock();
+  it('returns the authoritative idempotent unliked state', async () => {
+    const { repository, unlikePost } = createLikesRepositoryMock();
     const app = createApp({
       env,
       database,
@@ -94,25 +103,51 @@ describe('POST /api/posts/:id/like', () => {
       sidebarRepository,
     });
 
-    const response = await request(app).post('/api/posts/not-a-uuid/like');
+    const first = await request(app).delete(`/api/posts/${POST_ID}/like`);
+    const second = await request(app).delete(`/api/posts/${POST_ID}/like`);
 
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe('INVALID_POST_ID');
-    expect(likePost).not.toHaveBeenCalled();
+    expect(first.status).toBe(200);
+    expect(first.body.data).toEqual({ postId: POST_ID, liked: false, likeCount: 23 });
+    expect(second.status).toBe(200);
+    expect(unlikePost).toHaveBeenNthCalledWith(1, { postId: POST_ID, userId: DEMO_USER_ID });
+    expect(unlikePost).toHaveBeenNthCalledWith(2, { postId: POST_ID, userId: DEMO_USER_ID });
   });
 
-  it('returns 404 when the post is missing', async () => {
-    const likePost = vi.fn().mockResolvedValue({ status: 'post-not-found' as const });
+  it.each(['post', 'delete'] as const)('validates the post ID before %s repository access', async (method) => {
+    const { repository, likePost, unlikePost } = createLikesRepositoryMock();
     const app = createApp({
       env,
       database,
       postsRepository,
-      likesRepository: { likePost },
+      likesRepository: repository,
       commentsRepository,
       sidebarRepository,
     });
 
-    const response = await request(app).post(`/api/posts/${POST_ID}/like`);
+    const response =
+      method === 'post'
+        ? await request(app).post('/api/posts/not-a-uuid/like')
+        : await request(app).delete('/api/posts/not-a-uuid/like');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('INVALID_POST_ID');
+    expect(likePost).not.toHaveBeenCalled();
+    expect(unlikePost).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 when the post is missing', async () => {
+    const likePost = vi.fn().mockResolvedValue({ status: 'post-not-found' as const });
+    const unlikePost = vi.fn().mockResolvedValue({ status: 'post-not-found' as const });
+    const app = createApp({
+      env,
+      database,
+      postsRepository,
+      likesRepository: { likePost, unlikePost },
+      commentsRepository,
+      sidebarRepository,
+    });
+
+    const response = await request(app).delete(`/api/posts/${POST_ID}/like`);
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe('POST_NOT_FOUND');

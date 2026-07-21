@@ -4,8 +4,8 @@ import type { AppEnv } from '../../config/env';
 import { AppError } from '../../lib/app-error';
 import type { SuccessEnvelope } from '../../lib/http';
 import { resolveViewerUserId } from '../posts/posts.query';
-import { likePost } from './likes.service';
-import type { LikePostDto, LikesRepository } from './likes.types';
+import { likePost, unlikePost } from './likes.service';
+import type { LikesRepository, PostLikeDto } from './likes.types';
 
 function parsePostId(value: string): string {
   const result = z.uuid().safeParse(value);
@@ -25,7 +25,20 @@ export function createLikesRouter(repository: LikesRepository, env: AppEnv): Rou
     const userId = resolveViewerUserId(request.header('x-user-id'), env.DEMO_USER_ID);
     const result = await likePost(repository, postId, userId);
 
-    const payload: SuccessEnvelope<LikePostDto> = {
+    const payload: SuccessEnvelope<PostLikeDto> = {
+      data: result,
+      meta: { requestId: response.locals.requestId as string },
+    };
+
+    response.status(200).json(payload);
+  });
+
+  router.delete('/:postId/like', async (request, response) => {
+    const postId = parsePostId(request.params.postId);
+    const userId = resolveViewerUserId(request.header('x-user-id'), env.DEMO_USER_ID);
+    const result = await unlikePost(repository, postId, userId);
+
+    const payload: SuccessEnvelope<PostLikeDto> = {
       data: result,
       meta: { requestId: response.locals.requestId as string },
     };

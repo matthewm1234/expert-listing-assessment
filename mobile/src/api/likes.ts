@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { fetchJson } from './client';
 
-const likePostEnvelopeSchema = z.object({
+const postLikeEnvelopeSchema = z.object({
   data: z.object({
     postId: z.uuid(),
-    liked: z.literal(true),
+    liked: z.boolean(),
     likeCount: z.number().int().nonnegative(),
   }),
   meta: z
@@ -14,17 +14,29 @@ const likePostEnvelopeSchema = z.object({
     .optional(),
 });
 
-export type LikePostResult = z.infer<typeof likePostEnvelopeSchema>['data'];
+export type PostLikeResult = z.infer<typeof postLikeEnvelopeSchema>['data'];
 
-export function parseLikePostEnvelope(payload: unknown): LikePostResult {
-  return likePostEnvelopeSchema.parse(payload).data;
+export function parsePostLikeEnvelope(payload: unknown): PostLikeResult {
+  return postLikeEnvelopeSchema.parse(payload).data;
 }
 
-export async function likePost(postId: string, signal?: AbortSignal): Promise<LikePostResult> {
+async function updatePostLike(
+  postId: string,
+  method: 'POST' | 'DELETE',
+  signal?: AbortSignal,
+): Promise<PostLikeResult> {
   const payload = await fetchJson<unknown>(`/posts/${encodeURIComponent(postId)}/like`, {
-    method: 'POST',
+    method,
     signal,
   });
 
-  return parseLikePostEnvelope(payload);
+  return parsePostLikeEnvelope(payload);
+}
+
+export function likePost(postId: string, signal?: AbortSignal): Promise<PostLikeResult> {
+  return updatePostLike(postId, 'POST', signal);
+}
+
+export function unlikePost(postId: string, signal?: AbortSignal): Promise<PostLikeResult> {
+  return updatePostLike(postId, 'DELETE', signal);
 }

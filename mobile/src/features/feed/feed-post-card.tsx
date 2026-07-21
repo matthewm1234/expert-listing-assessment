@@ -125,12 +125,12 @@ function listingBadgeTextStyle(status: FeedPost['listingStatus']) {
 export const FeedPostCard = memo(function FeedPostCard({
   post,
   isLikePending,
-  onLike,
+  onToggleLike,
   onOpenComments,
 }: {
   post: FeedPost;
   isLikePending: boolean;
-  onLike: (post: FeedPost) => void;
+  onToggleLike: (post: FeedPost) => void;
   onOpenComments: (postId: string) => void;
 }) {
   const price = formatPrice(post);
@@ -259,21 +259,21 @@ export const FeedPostCard = memo(function FeedPostCard({
             accessibilityRole="button"
             accessibilityLabel={
               post.viewerHasLiked
-                ? `Liked ${post.author.displayName}'s post`
+                ? `Unlike ${post.author.displayName}'s post`
                 : `Like ${post.author.displayName}'s post`
             }
             accessibilityState={{
               selected: post.viewerHasLiked,
-              disabled: post.viewerHasLiked || isLikePending,
+              disabled: isLikePending,
             }}
-            disabled={post.viewerHasLiked || isLikePending}
-            onPress={() => onLike(post)}
+            disabled={isLikePending}
+            onPress={() => onToggleLike(post)}
             hitSlop={8}
             style={({ pressed }) => [styles.actionButton, pressed && styles.buttonPressed]}
           >
             {isLikePending ? (
               <ActivityIndicator
-                accessibilityLabel="Liking post"
+                accessibilityLabel="Updating like"
                 color={colors.primary}
                 size="small"
               />

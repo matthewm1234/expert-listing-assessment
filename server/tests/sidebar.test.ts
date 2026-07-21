@@ -30,6 +30,7 @@ const postsRepository: PostsRepository = {
 
 const likesRepository: LikesRepository = {
   likePost: vi.fn().mockResolvedValue({ status: 'post-not-found' }),
+  unlikePost: vi.fn().mockResolvedValue({ status: 'post-not-found' }),
 };
 
 const commentsRepository: CommentsRepository = {

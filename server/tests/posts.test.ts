@@ -35,10 +35,16 @@ const commentsRepository: CommentsRepository = {
 
 const likesRepository: LikesRepository = {
   likePost: vi.fn().mockResolvedValue({
-    status: 'liked',
+    status: 'updated',
     postId: '10000000-0000-4000-8000-000000000001',
     liked: true,
     likeCount: 1,
+  }),
+  unlikePost: vi.fn().mockResolvedValue({
+    status: 'updated',
+    postId: '10000000-0000-4000-8000-000000000001',
+    liked: false,
+    likeCount: 0,
   }),
 };
 

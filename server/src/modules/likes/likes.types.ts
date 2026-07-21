@@ -1,20 +1,21 @@
-export type LikePostResult =
+export type PostLikeResult =
   | {
-      status: 'liked';
+      status: 'updated';
       postId: string;
-      liked: true;
+      liked: boolean;
       likeCount: number;
     }
   | { status: 'post-not-found' }
   | { status: 'user-not-found' };
 
-export type LikePostInput = {
+export type PostLikeInput = {
   postId: string;
   userId: string;
 };
 
 export type LikesRepository = {
-  likePost(input: LikePostInput): Promise<LikePostResult>;
+  likePost(input: PostLikeInput): Promise<PostLikeResult>;
+  unlikePost(input: PostLikeInput): Promise<PostLikeResult>;
 };
 
 export type PrismaLikesTransaction = {
@@ -37,6 +38,9 @@ export type PrismaLikesTransaction = {
       update: Record<string, never>;
       select: { postId: true };
     }): Promise<{ postId: string }>;
+    deleteMany(args: {
+      where: { postId: string; userId: string };
+    }): Promise<{ count: number }>;
     count(args: { where: { postId: string } }): Promise<number>;
   };
 };
@@ -45,8 +49,8 @@ export type PrismaLikesClient = {
   $transaction<T>(callback: (transaction: PrismaLikesTransaction) => Promise<T>): Promise<T>;
 };
 
-export type LikePostDto = {
+export type PostLikeDto = {
   postId: string;
-  liked: true;
+  liked: boolean;
   likeCount: number;
 };

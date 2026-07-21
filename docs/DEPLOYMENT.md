@@ -110,7 +110,7 @@ Run the mutation smoke test once when the hosted database is ready for reviewer 
 API_BASE_URL="$API_BASE_URL" npm run smoke:api -- --mutations
 ```
 
-The mutation mode creates one demo comment and ensures the like endpoint remains idempotent.
+The mutation mode creates one demo comment and verifies idempotent like and unlike operations while restoring the viewer’s original like state.
 
 ## 4. Configure EAS Build
 
@@ -162,7 +162,7 @@ Test the installed APK on a clean device/network:
 
 1. Open Property, General, and Request feeds.
 2. Scroll into the second cursor page.
-3. Like an unliked post and refresh.
+3. Like an unliked post, unlike it again, and refresh after each action.
 4. Open comments and add a comment.
 5. Open the right-side sidebar.
 6. Apply a location and listing-status filter.

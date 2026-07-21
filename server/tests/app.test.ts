@@ -58,10 +58,18 @@ function createLikesRepositoryMock(): LikesRepository {
   return {
     likePost: vi.fn(() =>
       Promise.resolve({
-        status: 'liked' as const,
+        status: 'updated' as const,
         postId: '10000000-0000-4000-8000-000000000001',
-        liked: true as const,
+        liked: true,
         likeCount: 1,
+      }),
+    ),
+    unlikePost: vi.fn(() =>
+      Promise.resolve({
+        status: 'updated' as const,
+        postId: '10000000-0000-4000-8000-000000000001',
+        liked: false,
+        likeCount: 0,
       }),
     ),
   };

@@ -69,7 +69,7 @@ Implemented:
 - cursor-paginated API-backed feeds
 - Property, General, and Request tabs
 - property, general, and request card variants
-- optimistic idempotent likes
+- optimistic idempotent like/unlike toggles
 - comments list and composer
 - sidebar discovery sections
 - server-side filters

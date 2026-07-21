@@ -42,13 +42,14 @@ This file records the main bootstrap choices that affect local development and l
 - Keep the first feed presentation intentionally basic; final Figma styling, tabs, real media, likes, comments, and sidebar filters remain separate increments.
 - Keep the bootstrap diagnostic available at `/diagnostic` during development.
 
-## Idempotent likes and optimistic mobile feedback
+## Idempotent like toggling and optimistic mobile feedback
 
 - Use the composite `(postId, userId)` key with Prisma `upsert` so repeated like requests remain safe.
 - Check post and user existence, perform the upsert, and read the authoritative like count in one transaction.
 - Apply optimistic updates to every cached posts query containing the affected post.
 - Replace the optimistic count with the server response on success and restore all captured cache snapshots on failure.
-- Keep unlike behaviour outside this increment; an already-liked post remains selected and cannot create a duplicate like.
+- Add an idempotent `DELETE /posts/:id/like` route so the same database constraint supports a complete like/unlike toggle.
+- Optimistically apply the requested target state, then replace it with the authoritative server state or restore all cache snapshots on failure.
 
 ## Comments API
 

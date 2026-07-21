@@ -46,7 +46,7 @@ const defaultProps = {
   onRefresh: jest.fn(),
   onLoadMore: jest.fn(),
   onRetryLoadMore: jest.fn(),
-  onLikePost: jest.fn(),
+  onToggleLike: jest.fn(),
   onOpenComments: jest.fn(),
 };
 
@@ -66,12 +66,14 @@ describe('FeedListView', () => {
 
 
 
-  it('requests a like for an unliked post', async () => {
-    const onLikePost = jest.fn();
-    const view = await render(<FeedListView {...defaultProps} onLikePost={onLikePost} />);
+  it('requests a like-state toggle for a post', async () => {
+    const onToggleLike = jest.fn();
+    const view = await render(
+      <FeedListView {...defaultProps} onToggleLike={onToggleLike} />,
+    );
 
     await fireEvent.press(view.getByRole('button', { name: /like boyd from's post/i }));
-    expect(onLikePost).toHaveBeenCalledWith(post);
+    expect(onToggleLike).toHaveBeenCalledWith(post);
 
     await view.unmount();
   });
